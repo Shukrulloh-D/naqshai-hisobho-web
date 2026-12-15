@@ -1,0 +1,279 @@
+import type { TextSize, ThemeMode } from '@/shared/config/appearance'
+import type { AccountDomain } from '@/shared/config/domains'
+import type { Language } from './languages'
+
+/**
+ * Все тексты интерфейса на трех языках. Перенесены из Android-версии (ui/Strings.kt),
+ * язык переключается внутри приложения, независимо от браузера.
+ */
+export interface Strings {
+  appTitle: string
+  searchHint: string
+  clearSearch: string
+  settings: string
+  back: string
+  favorites: string
+  addToFavorites: string
+  removeFromFavorites: string
+  noFavorites: string
+  nothingFound: string
+  foundCount: (n: number) => string
+  accountsCount: (n: number) => string
+  domainShort: Record<AccountDomain, string>
+  domainFull: Record<AccountDomain, string>
+  chart: string
+  groupDescription: (number: string) => string
+  chooseAccount: string
+  officialTextInRussian: string
+  account: string
+  description: string
+  noDescription: string
+  subaccounts: string
+  inOtherLanguages: string
+  copy: string
+  copied: string
+  share: string
+  notFound: string
+  toList: string
+  loading: string
+  loadError: string
+  retry: string
+  scrollToTop: string
+  language: string
+  theme: string
+  themeName: Record<ThemeMode, string>
+  textSize: string
+  textSizeName: Record<TextSize, string>
+  about: string
+  aboutText: string
+  legalBasisTitle: string
+  legalBasis: Record<AccountDomain, string>
+  dataSource: string
+  feedbackHint: string
+  feedbackButton: string
+  version: (v: string) => string
+  disclaimer: string
+  welcomeTitle: string
+  welcomeText: string
+  chooseLanguage: string
+  allSections: string
+  recent: string
+  clear: string
+}
+
+const tj: Strings = {
+  appTitle: 'Нақшаи ҳисобҳо',
+  searchHint: 'Рақам ё ном, масалан 10101',
+  clearSearch: 'Тоза кардан',
+  settings: 'Танзимот',
+  back: 'Бозгашт',
+  favorites: 'Интихобшудаҳо',
+  addToFavorites: 'Ба интихобшудаҳо илова кардан',
+  removeFromFavorites: 'Аз интихобшудаҳо хориҷ кардан',
+  noFavorites: 'Ҳоло ҳисоби интихобшуда нест. Барои илова кардан ситораро пахш кунед.',
+  nothingFound: 'Ҳеҷ чиз ёфт нашуд',
+  foundCount: (n) => `Ёфт шуд: ${n}`,
+  accountsCount: (n) => `${n} ҳисоб`,
+  domainShort: { credit: 'Қарзӣ', islamic: 'Исломӣ', business: 'Корхонаҳо', budget: 'Буҷетӣ' },
+  domainFull: {
+    credit: 'Нақшаи ҳисобҳои ташкилотҳои қарзӣ',
+    islamic: 'Нақшаи ҳисобҳои ташкилотҳои қарзии исломӣ',
+    business: 'Нақшаи ҳисобҳои субъектҳои хоҷагидорӣ (корхонаҳо)',
+    budget: 'Нақшаи ҳисобҳои муассисаҳои буҷетӣ',
+  },
+  chart: 'Нақшаи ҳисобҳо',
+  groupDescription: (n) => `Тавсифи гурӯҳи ${n}`,
+  chooseAccount: 'Ҳисобро аз рӯйхат интихоб кунед',
+  officialTextInRussian: 'Матни расмӣ ба забони русӣ',
+  account: 'Ҳисоб',
+  description: 'Тавсиф',
+  noDescription: 'Барои ин ҳисоб тавсиф пешбинӣ нашудааст.',
+  subaccounts: 'Ҳисобҳои дохилӣ',
+  inOtherLanguages: 'Дар забонҳои дигар',
+  copy: 'Нусха бардоштан',
+  copied: 'Нусха бардошта шуд',
+  share: 'Фиристодан',
+  notFound: 'Ҳисоб ёфт нашуд',
+  toList: 'Ба рӯйхат',
+  loading: 'Боргирӣ…',
+  loadError: 'Маълумот бор нашуд. Пайвасти интернетро санҷед.',
+  retry: 'Аз нав кӯшиш кардан',
+  scrollToTop: 'Ба боло',
+  language: 'Забон',
+  theme: 'Мавзӯъ',
+  themeName: { system: 'Мувофиқи система', light: 'Равшан', dark: 'Торик' },
+  textSize: 'Андозаи ҳарф',
+  textSizeName: { normal: 'Муқаррарӣ', large: 'Калон', largest: 'Хеле калон' },
+  about: 'Дар бораи барнома',
+  aboutText:
+    'Маълумотномаи нақшаҳои ҳисобҳои муҳосибии Ҷумҳурии Тоҷикистон бо се забон: тоҷикӣ, русӣ ва англисӣ.',
+  legalBasisTitle: 'Асоси меъёрӣ',
+  legalBasis: {
+    credit:
+      'Ташкилотҳои қарзӣ: Қоидаҳои баҳисобгирии муҳосибӣ дар ташкилотҳои қарзии Ҷумҳурии Тоҷикистон, ки бо қарори Раёсати Бонки миллии Тоҷикистон аз 30.06.2010, №181 тасдиқ шуда, дар Вазорати адлияи Ҷумҳурии Тоҷикистон 01.09.2010 таҳти №587 ба қайд гирифта шудаанд. Бо тағйиру иловаҳо: №53 аз 31.03.2011 (№587а аз 31.05.2011), №36 аз 10.02.2012 (№587б аз 14.02.2012), №149 аз 08.11.2017 (№587в аз 11.12.2017).',
+    islamic:
+      'Ташкилотҳои қарзии исломӣ: Феҳрасти ҳисобҳои тавозунӣ барои ташкилотҳои қарзии исломӣ, ки бо қарори Раёсати Бонки миллии Тоҷикистон аз 12.04.2018, №45 тасдиқ ва дар Вазорати адлия 18.05.2018 таҳти №930 ба қайд гирифта шудааст (танҳо номҳо).',
+    business:
+      'Корхонаҳо: Нақшаи ҳисобҳои баҳисобгирии муҳосибии фаъолияти молиявӣ-хоҷагии субъектҳои хоҷагидорӣ, фармоиши Вазорати молияи Ҷумҳурии Тоҷикистон аз 27.05.2011, №41 (moliya.tj).',
+    budget:
+      'Муассисаҳои буҷетӣ: Нақшаи ягонаи ҳисобҳои баҳисобгирии муҳосибӣ дар ташкилоту муассисаҳои буҷетӣ ва хазинадорӣ, фармоиши Вазири молия аз 26.01.2015, №173 (moliya.tj; танҳо номҳо).',
+  },
+  dataSource:
+    'Манбаъ: санадҳои расмии Бонки миллии Тоҷикистон (nbt.tj) ва Вазорати молияи Ҷумҳурии Тоҷикистон (moliya.tj).',
+  feedbackHint: 'Агар хато ёбед ё пешниҳод дошта бошед, ба мо нависед.',
+  feedbackButton: 'Навиштан дар Telegram',
+  version: (v) => `Версия ${v}`,
+  disclaimer:
+    'Барнома хусусияти маълумотӣ дорад. Барои истифодаи расмӣ ба матни амалкунандаи санадҳои меъёрӣ муроҷиат намоед.',
+  welcomeTitle: 'Хуш омадед!',
+  welcomeText: 'Нақшаи ҳисобҳои муҳосибии Ҷумҳурии Тоҷикистон бо се забон.',
+  chooseLanguage: 'Забонро интихоб кунед',
+  allSections: 'Ҳама',
+  recent: 'Охирин дидашуда',
+  clear: 'Тоза кардан',
+}
+
+const ru: Strings = {
+  appTitle: 'План счетов',
+  searchHint: 'Номер или название, напр. 10101',
+  clearSearch: 'Очистить',
+  settings: 'Настройки',
+  back: 'Назад',
+  favorites: 'Избранное',
+  addToFavorites: 'Добавить в избранное',
+  removeFromFavorites: 'Удалить из избранного',
+  noFavorites: 'В избранном пока ничего нет. Нажмите на звёздочку, чтобы добавить счёт.',
+  nothingFound: 'Ничего не найдено',
+  foundCount: (n) => `Найдено: ${n}`,
+  accountsCount: (n) => `Счетов: ${n}`,
+  domainShort: { credit: 'Кредитные', islamic: 'Исламские', business: 'Предприятия', budget: 'Бюджетные' },
+  domainFull: {
+    credit: 'План счетов кредитных организаций',
+    islamic: 'План счетов исламских кредитных организаций',
+    business: 'План счетов хозяйствующих субъектов (предприятий)',
+    budget: 'План счетов бюджетных учреждений',
+  },
+  chart: 'План счетов',
+  groupDescription: (n) => `Описание группы ${n}`,
+  chooseAccount: 'Выберите счет в списке',
+  officialTextInRussian: 'Официальный текст на русском языке',
+  account: 'Счёт',
+  description: 'Описание',
+  noDescription: 'Для этого счёта описание не предусмотрено.',
+  subaccounts: 'Вложенные счета',
+  inOtherLanguages: 'На других языках',
+  copy: 'Копировать',
+  copied: 'Скопировано',
+  share: 'Поделиться',
+  notFound: 'Счёт не найден',
+  toList: 'К списку',
+  loading: 'Загрузка…',
+  loadError: 'Не удалось загрузить данные. Проверьте подключение к интернету.',
+  retry: 'Повторить',
+  scrollToTop: 'Наверх',
+  language: 'Язык',
+  theme: 'Тема',
+  themeName: { system: 'Как в системе', light: 'Светлая', dark: 'Тёмная' },
+  textSize: 'Размер шрифта',
+  textSizeName: { normal: 'Обычный', large: 'Крупный', largest: 'Очень крупный' },
+  about: 'О приложении',
+  aboutText:
+    'Справочник планов бухгалтерских счетов Республики Таджикистан на трёх языках: таджикском, русском и английском.',
+  legalBasisTitle: 'Нормативная основа',
+  legalBasis: {
+    credit:
+      'Кредитные организации: Правила ведения бухгалтерского учёта в кредитных организациях Республики Таджикистан, утверждённые постановлением Правления Национального банка Таджикистана от 30.06.2010 №181 и зарегистрированные в Министерстве юстиции Республики Таджикистан 01.09.2010 за №587. С изменениями и дополнениями: №53 от 31.03.2011 (№587а от 31.05.2011), №36 от 10.02.2012 (№587б от 14.02.2012), №149 от 08.11.2017 (№587в от 11.12.2017).',
+    islamic:
+      'Исламские кредитные организации: Реестр балансовых счетов для исламских кредитных организаций, утвержденный постановлением Правления Национального банка Таджикистана от 12.04.2018 №45 и зарегистрированный в Министерстве юстиции 18.05.2018 за №930 (только названия).',
+    business:
+      'Предприятия: План счетов бухгалтерского учета финансово-хозяйственной деятельности хозяйствующих субъектов, распоряжение Министерства финансов Республики Таджикистан от 27.05.2011 №41 (moliya.tj).',
+    budget:
+      'Бюджетные учреждения: Единый план счетов бухгалтерского учета в бюджетных организациях и казначействе, приказ Министра финансов от 26.01.2015 №173 (moliya.tj; только названия, официальный текст — на таджикском).',
+  },
+  dataSource:
+    'Источник: официальные документы Национального банка Таджикистана (nbt.tj) и Министерства финансов Республики Таджикистан (moliya.tj).',
+  feedbackHint: 'Нашли неточность или есть предложение? Напишите нам.',
+  feedbackButton: 'Написать в Telegram',
+  version: (v) => `Версия ${v}`,
+  disclaimer:
+    'Приложение носит справочный характер. Для официального использования сверяйтесь с действующей редакцией нормативных актов.',
+  welcomeTitle: 'Добро пожаловать!',
+  welcomeText: 'План бухгалтерских счетов Республики Таджикистан на трёх языках.',
+  chooseLanguage: 'Выберите язык',
+  allSections: 'Все',
+  recent: 'Недавно просмотренные',
+  clear: 'Очистить',
+}
+
+const en: Strings = {
+  appTitle: 'Chart of Accounts',
+  searchHint: 'Number or name, e.g. 10101',
+  clearSearch: 'Clear',
+  settings: 'Settings',
+  back: 'Back',
+  favorites: 'Favorites',
+  addToFavorites: 'Add to favorites',
+  removeFromFavorites: 'Remove from favorites',
+  noFavorites: 'No favorites yet. Click the star to add an account.',
+  nothingFound: 'Nothing found',
+  foundCount: (n) => `Found: ${n}`,
+  accountsCount: (n) => `${n} accounts`,
+  domainShort: { credit: 'Banks', islamic: 'Islamic', business: 'Business', budget: 'Budget' },
+  domainFull: {
+    credit: 'Chart of accounts for credit institutions',
+    islamic: 'Chart of accounts for Islamic credit institutions',
+    business: 'Chart of accounts for business entities',
+    budget: 'Chart of accounts for budget institutions',
+  },
+  chart: 'Chart of accounts',
+  groupDescription: (n) => `Description of group ${n}`,
+  chooseAccount: 'Choose an account from the list',
+  officialTextInRussian: 'No official English text – the official Russian text is shown.',
+  account: 'Account',
+  description: 'Description',
+  noDescription: 'No description is provided for this account.',
+  subaccounts: 'Sub-accounts',
+  inOtherLanguages: 'In other languages',
+  copy: 'Copy',
+  copied: 'Copied',
+  share: 'Share',
+  notFound: 'Account not found',
+  toList: 'To the list',
+  loading: 'Loading…',
+  loadError: 'Could not load the data. Check your internet connection.',
+  retry: 'Retry',
+  scrollToTop: 'Back to top',
+  language: 'Language',
+  theme: 'Theme',
+  themeName: { system: 'System default', light: 'Light', dark: 'Dark' },
+  textSize: 'Text size',
+  textSizeName: { normal: 'Normal', large: 'Large', largest: 'Extra large' },
+  about: 'About',
+  aboutText:
+    'A reference of the accounting charts of accounts of the Republic of Tajikistan in three languages: Tajik, Russian and English.',
+  legalBasisTitle: 'Legal basis',
+  legalBasis: {
+    credit:
+      'Credit institutions: Accounting Rules for Credit Institutions of the Republic of Tajikistan, approved by Resolution No. 181 of the Board of the National Bank of Tajikistan of 30 June 2010 and registered with the Ministry of Justice of the Republic of Tajikistan on 1 September 2010 under No. 587. As amended: No. 53 of 31 March 2011 (No. 587a of 31 May 2011), No. 36 of 10 February 2012 (No. 587b of 14 February 2012), No. 149 of 8 November 2017 (No. 587v of 11 December 2017).',
+    islamic:
+      'Islamic credit institutions: Register of balance sheet accounts for Islamic credit institutions, approved by Resolution No. 45 of the Board of the National Bank of Tajikistan of 12 April 2018 and registered with the Ministry of Justice on 18 May 2018 under No. 930 (names only).',
+    business:
+      'Business entities: Chart of accounts for financial and economic activities of business entities, Order No. 41 of the Ministry of Finance of the Republic of Tajikistan of 27 May 2011 (moliya.tj). English names are translations.',
+    budget:
+      'Budget institutions: Unified chart of accounts for budget organizations and the Treasury, Order No. 173 of the Minister of Finance of 26 January 2015 (moliya.tj; names only, the official text is in Tajik).',
+  },
+  dataSource:
+    'Source: official documents of the National Bank of Tajikistan (nbt.tj) and the Ministry of Finance of the Republic of Tajikistan (moliya.tj). English texts are translations.',
+  feedbackHint: 'Found a mistake or have a suggestion? Let us know.',
+  feedbackButton: 'Message us on Telegram',
+  version: (v) => `Version ${v}`,
+  disclaimer: 'This site is for reference only. For official use, consult the current version of the regulations.',
+  welcomeTitle: 'Welcome!',
+  welcomeText: 'The accounting charts of accounts of the Republic of Tajikistan in three languages.',
+  chooseLanguage: 'Choose your language',
+  allSections: 'All',
+  recent: 'Recently viewed',
+  clear: 'Clear',
+}
+
+export const STRINGS: Record<Language, Strings> = { tj, ru, en }

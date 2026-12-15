@@ -1,0 +1,7 @@
+.star {
+  color: var(--outline);
+}
+
+.active {
+  color: var(--favorite);
+}

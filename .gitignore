@@ -1,0 +1,15 @@
+# зависимости
+/node_modules
+
+# сборка Next.js
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# локальные env-файлы
+.env*.local
+
+# прочее
+.DS_Store
+npm-debug.log*

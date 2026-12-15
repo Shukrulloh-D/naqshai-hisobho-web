@@ -1,0 +1,42 @@
+.shell {
+  display: grid;
+  height: 100dvh;
+}
+
+.list,
+.detail {
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.detail {
+  overflow-y: auto;
+  background: var(--surface);
+}
+
+/* Узкий экран: одна панель. visibility, а не display — так список помнит прокрутку. */
+@media (max-width: 899.98px) {
+  .shell:not([data-detail]) .detail {
+    display: none;
+  }
+
+  .shell[data-detail] .list {
+    visibility: hidden;
+  }
+}
+
+@media (min-width: 900px) {
+  .shell {
+    grid-template-columns: minmax(22rem, 28rem) 1fr;
+  }
+
+  .list {
+    grid-area: 1 / 1;
+    border-right: 1px solid var(--outline-variant);
+  }
+
+  .detail {
+    grid-area: 1 / 2;
+  }
+}

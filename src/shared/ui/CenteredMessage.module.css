@@ -1,0 +1,11 @@
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  min-height: 12rem;
+  padding: 2rem;
+  color: var(--on-surface-variant);
+  text-align: center;
+}
