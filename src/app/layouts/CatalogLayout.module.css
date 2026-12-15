@@ -1,0 +1,41 @@
+.layout {
+  display: grid;
+  height: 100dvh;
+}
+
+.list,
+.details {
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.details {
+  overflow-y: auto;
+  background: var(--surface);
+}
+
+/* Телефон: видна одна панель. Список прячется через visibility, чтобы не терять прокрутку. */
+@media (max-width: 899.98px) {
+  .layout:not([data-account-open]) .details {
+    display: none;
+  }
+
+  .layout[data-account-open] .list {
+    visibility: hidden;
+  }
+}
+
+@media (min-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(22rem, 28rem) 1fr;
+  }
+
+  .list {
+    border-right: 1px solid var(--outline-variant);
+  }
+
+  .details {
+    grid-area: 1 / 2;
+  }
+}

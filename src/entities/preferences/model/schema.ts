@@ -1,8 +1,6 @@
-import { TEXT_SIZES, THEME_MODES, type TextSize, type ThemeMode } from '@/shared/config/appearance'
-import { isAccountDomain, type AccountDomain } from '@/shared/config/domains'
-import { isLanguage, type Language } from '@/shared/i18n'
+import { ACCOUNT_DOMAINS, oneOf, TEXT_SIZES, THEME_MODES, type AccountDomain, type TextSize, type ThemeMode } from '@/shared/config'
+import { LANGUAGES, type Language } from '@/shared/i18n'
 
-/** Настройки пользователя (как SettingsRepository в Android-версии), хранятся в localStorage. */
 export interface Preferences {
   onboarded: boolean
   language: Language
@@ -10,7 +8,6 @@ export interface Preferences {
   textSize: TextSize
   domain: AccountDomain
   favorites: string[]
-  /** Недавно открытые счета, самый свежий — первый. */
   recent: string[]
 }
 
@@ -27,27 +24,25 @@ export const DEFAULT_PREFERENCES: Preferences = {
   recent: [],
 }
 
-function isStringArray(value: unknown): value is string[] {
-  return Array.isArray(value) && value.every((v) => typeof v === 'string')
-}
+const isStrings = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every((v) => typeof v === 'string')
 
-/** Разбирает сохраненные настройки; битые или старые поля заменяются значениями по умолчанию. */
-export function parsePreferences(raw: string | null): Preferences {
-  if (!raw) return DEFAULT_PREFERENCES
-  let data: Record<string, unknown>
+// Битые и устаревшие поля заменяются значениями по умолчанию.
+export function parsePreferences(json: string | null): Preferences {
+  let data: Partial<Record<keyof Preferences, unknown>>
   try {
-    data = JSON.parse(raw) as Record<string, unknown>
+    data = JSON.parse(json ?? '{}') ?? {}
   } catch {
-    return DEFAULT_PREFERENCES
+    data = {}
   }
   const d = DEFAULT_PREFERENCES
   return {
     onboarded: typeof data.onboarded === 'boolean' ? data.onboarded : d.onboarded,
-    language: isLanguage(data.language) ? data.language : d.language,
-    theme: (THEME_MODES as readonly unknown[]).includes(data.theme) ? (data.theme as ThemeMode) : d.theme,
-    textSize: (TEXT_SIZES as readonly unknown[]).includes(data.textSize) ? (data.textSize as TextSize) : d.textSize,
-    domain: isAccountDomain(data.domain) ? data.domain : d.domain,
-    favorites: isStringArray(data.favorites) ? data.favorites : d.favorites,
-    recent: isStringArray(data.recent) ? data.recent.slice(0, MAX_RECENT) : d.recent,
+    language: oneOf(LANGUAGES, data.language) ? data.language : d.language,
+    theme: oneOf(THEME_MODES, data.theme) ? data.theme : d.theme,
+    textSize: oneOf(TEXT_SIZES, data.textSize) ? data.textSize : d.textSize,
+    domain: oneOf(ACCOUNT_DOMAINS, data.domain) ? data.domain : d.domain,
+    favorites: isStrings(data.favorites) ? data.favorites : d.favorites,
+    recent: isStrings(data.recent) ? data.recent.slice(0, MAX_RECENT) : d.recent,
   }
 }

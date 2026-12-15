@@ -1,83 +1,43 @@
-/*
- * Цвета — те же, что в Android-версии (ui/theme/Theme.kt): зеленый и золотой флага,
- * смягченные для долгого чтения. Тема: data-theme на <html> или настройка системы.
- */
+/* Цвета из Android-версии (ui/theme/Theme.kt). light-dark() берет значение по color-scheme. */
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
+
   --brand-green: #1e6b45;
   --favorite: #f5b400;
 
-  --primary: #1e6b45;
-  --on-primary: #ffffff;
-  --primary-container: #cdebd7;
-  --on-primary-container: #002111;
-  --secondary-container: #d1e8d5;
-  --on-secondary-container: #0c1f13;
-  --background: #f7f9f4;
-  --surface: #f7f9f4;
-  --on-surface: #181d19;
-  --on-surface-variant: #414942;
-  --surface-container-low: #f1f4ee;
-  --surface-container: #ebefe8;
-  --surface-container-high: #e5e9e3;
-  --outline: #717971;
-  --outline-variant: #c1c9c0;
-  --inverse-surface: #2d322e;
-  --inverse-on-surface: #eef2ec;
-  --state-hover: rgb(24 29 25 / 0.06);
+  --primary: light-dark(#1e6b45, #8fd6a9);
+  --on-primary: light-dark(#ffffff, #003920);
+  --primary-container: light-dark(#cdebd7, #005231);
+  --on-primary-container: light-dark(#002111, #abf2c4);
+  --secondary-container: light-dark(#d1e8d5, #374b3d);
+  --on-secondary-container: light-dark(#0c1f13, #d1e8d5);
+  --background: light-dark(#f7f9f4, #101511);
+  --surface: light-dark(#f7f9f4, #101511);
+  --on-surface: light-dark(#181d19, #dfe4dd);
+  --on-surface-variant: light-dark(#414942, #c1c9c0);
+  --surface-container-low: light-dark(#f1f4ee, #181d19);
+  --surface-container: light-dark(#ebefe8, #1c211d);
+  --surface-container-high: light-dark(#e5e9e3, #262b27);
+  --outline: light-dark(#717971, #8b938a);
+  --outline-variant: light-dark(#c1c9c0, #414942);
+  --inverse-surface: light-dark(#2d322e, #dfe4dd);
+  --inverse-on-surface: light-dark(#eef2ec, #2d322e);
+  --state-hover: light-dark(rgb(24 29 25 / 0.06), rgb(223 228 221 / 0.08));
 
   --radius-m: 1rem;
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Ubuntu, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Roboto Mono', 'Noto Sans Mono', monospace;
 }
 
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --primary: #8fd6a9;
-  --on-primary: #003920;
-  --primary-container: #005231;
-  --on-primary-container: #abf2c4;
-  --secondary-container: #374b3d;
-  --on-secondary-container: #d1e8d5;
-  --background: #101511;
-  --surface: #101511;
-  --on-surface: #dfe4dd;
-  --on-surface-variant: #c1c9c0;
-  --surface-container-low: #181d19;
-  --surface-container: #1c211d;
-  --surface-container-high: #262b27;
-  --outline: #8b938a;
-  --outline-variant: #414942;
-  --inverse-surface: #dfe4dd;
-  --inverse-on-surface: #2d322e;
-  --state-hover: rgb(223 228 221 / 0.08);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    color-scheme: dark;
-    --primary: #8fd6a9;
-    --on-primary: #003920;
-    --primary-container: #005231;
-    --on-primary-container: #abf2c4;
-    --secondary-container: #374b3d;
-    --on-secondary-container: #d1e8d5;
-    --background: #101511;
-    --surface: #101511;
-    --on-surface: #dfe4dd;
-    --on-surface-variant: #c1c9c0;
-    --surface-container-low: #181d19;
-    --surface-container: #1c211d;
-    --surface-container-high: #262b27;
-    --outline: #8b938a;
-    --outline-variant: #414942;
-    --inverse-surface: #dfe4dd;
-    --inverse-on-surface: #2d322e;
-    --state-hover: rgb(223 228 221 / 0.08);
-  }
-}
-
-/* Размер текста: все размеры в rem, поэтому достаточно поменять корневой шрифт. */
+/* Все размеры в rem, поэтому размер текста меняется одним font-size. */
 :root[data-text-size='large'] {
   font-size: 115%;
 }
@@ -86,7 +46,7 @@
   font-size: 130%;
 }
 
-/* Пока React не отрисовал страницу на выбранном языке (см. PREFERENCES_BOOT_SCRIPT). */
+/* См. BOOT_SCRIPT в entities/preferences */
 :root[data-hydrating] body {
   visibility: hidden;
 }
@@ -97,13 +57,8 @@
   box-sizing: border-box;
 }
 
-html,
 body {
   margin: 0;
-  padding: 0;
-}
-
-body {
   background: var(--background);
   color: var(--on-surface);
   font-family: var(--font-sans);
@@ -122,11 +77,8 @@ a {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  * {
     transition: none !important;
-    animation-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+    animation: none !important;
   }
 }

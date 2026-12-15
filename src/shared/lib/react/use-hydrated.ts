@@ -1,11 +1,10 @@
 import { useSyncExternalStore } from 'react'
 
-const noop = () => () => {}
+const subscribe = () => () => {}
 
-/** false при пререндере и гидратации, true после — для того, что зависит от браузера. */
 export function useHydrated(): boolean {
   return useSyncExternalStore(
-    noop,
+    subscribe,
     () => true,
     () => false,
   )

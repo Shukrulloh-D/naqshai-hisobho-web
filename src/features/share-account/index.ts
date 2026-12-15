@@ -1,1 +1,1 @@
-export { ShareActions } from './ui/ShareActions'
+export { ShareButtons } from './ui/ShareButtons'

@@ -9,3 +9,7 @@
   color: var(--on-surface-variant);
   text-align: center;
 }
+
+.fill {
+  height: 100%;
+}

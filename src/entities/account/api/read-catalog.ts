@@ -1,17 +1,13 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { Catalog } from '../model/catalog'
-import type { AccountRecord } from '../model/types'
 
-let cached: Promise<Catalog> | undefined
+let catalog: Promise<Catalog> | undefined
 
-/**
- * Только для сервера (сборки): читает public/data/accounts.json с диска.
- * Используется при генерации статических страниц счетов.
- */
+// При сборке страниц справочник читается с диска один раз.
 export function readCatalog(): Promise<Catalog> {
-  cached ??= readFile(join(process.cwd(), 'public/data/accounts.json'), 'utf8').then((text) =>
-    Catalog.fromRecords(JSON.parse(text) as AccountRecord[]),
+  catalog ??= readFile(join(process.cwd(), 'public/data/accounts.json'), 'utf8').then((text) =>
+    Catalog.fromRecords(JSON.parse(text)),
   )
-  return cached
+  return catalog
 }

@@ -1,4 +1,3 @@
-/** Буквы, которые при поиске считаются одинаковыми: «хисоб» находит «ҳисоб», «ёлка» — «елка». */
 const FOLD: Record<string, string> = {
   ё: 'е',
   ҳ: 'х',
@@ -11,19 +10,10 @@ const FOLD: Record<string, string> = {
   '—': '-',
 }
 
-/** Нижний регистр, «свертка» таджикских букв и ё, все пробелы схлопываются в один. */
+// Для поиска: «хисоб» находит «ҳисоб», «елка» — «ёлка».
 export function normalize(text: string): string {
-  let result = ''
-  let lastSpace = false
-  for (const ch of text.toLowerCase()) {
-    const folded = FOLD[ch] ?? ch
-    if (/\s/.test(folded)) {
-      if (!lastSpace) result += ' '
-      lastSpace = true
-    } else {
-      result += folded
-      lastSpace = false
-    }
-  }
-  return result
+  return text
+    .toLowerCase()
+    .replace(/[ёҳҷқғӣӯ–—]/g, (ch) => FOLD[ch]!)
+    .replace(/\s+/g, ' ')
 }

@@ -1,11 +1,7 @@
-import type { TextSize, ThemeMode } from '@/shared/config/appearance'
-import type { AccountDomain } from '@/shared/config/domains'
+import type { AccountDomain, TextSize, ThemeMode } from '@/shared/config'
 import type { Language } from './languages'
 
-/**
- * Все тексты интерфейса на трех языках. Перенесены из Android-версии (ui/Strings.kt),
- * язык переключается внутри приложения, независимо от браузера.
- */
+// Тексты перенесены из Android-версии (ui/Strings.kt).
 export interface Strings {
   appTitle: string
   searchHint: string

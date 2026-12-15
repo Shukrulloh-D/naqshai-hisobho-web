@@ -4,13 +4,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "sync-data": "node scripts/sync-data.mjs",
+    "predev": "node scripts/sync-data.mjs --if-missing",
     "dev": "next dev",
+    "prebuild": "node scripts/sync-data.mjs --if-missing",
     "build": "next build",
     "preview": "python3 -m http.server 4173 -d out",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "typecheck": "next typegen && node node_modules/typescript7/bin/tsc --noEmit",
+    "test": "vitest run",
+    "sync-data": "node scripts/sync-data.mjs",
+    "sync-data:local": "node scripts/sync-data.mjs --local"
   },
   "dependencies": {
     "next": "^16.5.1",
@@ -25,6 +28,7 @@
     "eslint": "^10.17.0",
     "eslint-config-next": "^16.5.1",
     "typescript": "^6.0.3",
+    "typescript7": "npm:typescript@^7.0.2",
     "vitest": "^5.1.2"
   }
 }

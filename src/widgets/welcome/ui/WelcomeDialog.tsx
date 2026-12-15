@@ -1,18 +1,18 @@
 'use client'
 
-import { preferencesActions, usePreferences } from '@/entities/preferences'
-import { APP_BRAND } from '@/shared/config/site'
-import { LANGUAGE_HTML_CODE, LANGUAGE_NATIVE_NAME, LANGUAGES, STRINGS } from '@/shared/i18n'
+import { preferences, usePreferences } from '@/entities/preferences'
+import { APP_BRAND } from '@/shared/config'
+import { HTML_LANG, LANGUAGE_NAME, LANGUAGES, STRINGS } from '@/shared/i18n'
 import { useHydrated } from '@/shared/lib/react'
 import { Logo } from '@/shared/ui'
 import styles from './WelcomeDialog.module.css'
 
-/** Первый визит: приветствие и выбор языка интерфейса (таджикский — первым). */
 export function WelcomeDialog() {
   const hydrated = useHydrated()
   const { onboarded } = usePreferences()
   if (!hydrated || onboarded) return null
 
+  // Первый экран всегда на таджикском, выбор языка — на всех трех.
   const strings = STRINGS.tj
   return (
     <div className={styles.backdrop}>
@@ -29,11 +29,11 @@ export function WelcomeDialog() {
             <button
               key={l}
               type="button"
-              lang={LANGUAGE_HTML_CODE[l]}
+              lang={HTML_LANG[l]}
               className={styles.language}
-              onClick={() => preferencesActions.completeOnboarding(l)}
+              onClick={() => preferences.completeOnboarding(l)}
             >
-              {LANGUAGE_NATIVE_NAME[l]}
+              {LANGUAGE_NAME[l]}
             </button>
           ))}
         </div>

@@ -4,7 +4,6 @@ import styles from './Chip.module.css'
 
 interface ChipProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   selected: boolean
-  /** filled — выбранный чип заливается основным цветом (переключатель плана). */
   variant?: 'outline' | 'filled'
   icon?: ReactNode
 }
@@ -23,7 +22,6 @@ export function Chip({ selected, variant = 'outline', icon, className, children,
   )
 }
 
-/** Горизонтальная лента чипов с прокруткой — помещается при любой ширине и размере шрифта. */
 export function ChipRow({ children, label }: { children: ReactNode; label?: string }) {
   return (
     <div className={styles.row} role="group" aria-label={label}>

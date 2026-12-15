@@ -1,27 +1,26 @@
-import { ACCOUNT_DOMAINS, isAccountDomain, type AccountDomain } from '@/shared/config/domains'
+import { ACCOUNT_DOMAINS, oneOf, type AccountDomain } from '@/shared/config'
 import type { Language, Localized } from '@/shared/i18n'
-import { normalize } from '@/shared/lib/normalize'
-import { accountKey, numberToSlug } from '../lib/slug'
-import type { Account, AccountRecord, Entry } from './types'
+import { normalize } from '@/shared/lib'
+import { toSlug } from '../lib/slug'
+import type { Account, AccountDetails, AccountLink, AccountRecord, Entry } from './types'
 
-/**
- * Неизменяемый каталог счетов с готовой иерархией (порт AccountCatalog.kt).
- *
- * Родитель счета — ближайший счет, номер которого без хвостовых нулей является префиксом
- * номера этого счета (10101 → 10100 → 10000). В исламском и бизнес-плане родитель задан явно.
- */
+// Порт AccountCatalog.kt из Android-версии.
 export class Catalog {
-  private readonly byDomain = new Map<AccountDomain, Entry[]>()
-  private readonly byKey = new Map<string, Entry>()
+  private byDomain = new Map<AccountDomain, Entry[]>()
+  private byKey = new Map<string, Entry>()
+  private bySlug = new Map<string, Entry>()
 
   constructor(accounts: Account[]) {
     const grouped = Map.groupBy(accounts, (a) => a.domain)
     for (const domain of ACCOUNT_DOMAINS) {
       const list = grouped.get(domain)
       if (!list) continue
-      const entries = list.some((a) => a.parentNumber !== null) ? buildExplicit(list) : buildByNumber(list)
+      const entries = list.some((a) => a.parentNumber) ? buildFromParents(list) : buildFromNumbers(list)
       this.byDomain.set(domain, entries)
-      for (const entry of entries) this.byKey.set(entry.account.key, entry)
+      for (const entry of entries) {
+        this.byKey.set(entry.account.key, entry)
+        this.bySlug.set(`${domain}/${entry.slug}`, entry)
+      }
     }
   }
 
@@ -30,7 +29,7 @@ export class Catalog {
   }
 
   get domains(): AccountDomain[] {
-    return ACCOUNT_DOMAINS.filter((d) => this.byDomain.has(d))
+    return [...this.byDomain.keys()]
   }
 
   get size(): number {
@@ -45,129 +44,131 @@ export class Catalog {
     return this.byKey.get(key)
   }
 
-  /** Поиск по адресу страницы: /account/credit/10101. */
-  findBySlug(domain: AccountDomain, slug: string): Entry | undefined {
-    return this.entries(domain).find((e) => numberToSlug(e.account.number) === slug)
+  findBySlug(domain: string, slug: string): Entry | undefined {
+    return this.bySlug.get(`${domain}/${slug}`)
   }
 
-  /** Разделы (классы) плана верхнего уровня: активы, обязательства… */
   sections(domain: AccountDomain): Entry[] {
-    return this.entries(domain).filter((e) => e.parent === null)
+    return this.entries(domain).filter((e) => !e.parent)
   }
 
-  /**
-   * Поиск внутри одного плана с ранжированием: сначала совпадения по началу номера,
-   * затем по номеру в любом месте, затем по названию на текущем языке, затем по всему тексту.
-   * Внутри одного ранга сохраняется порядок плана.
-   */
+  // Порядок: начало номера, номер в любом месте, название на текущем языке, остальной текст.
+  // Внутри ранга — порядок плана (sort стабилен).
   search(domain: AccountDomain, query: string, language: Language, sectionKey: string | null = null): Entry[] {
-    const all = this.entries(domain)
-    const scope = sectionKey === null ? all : all.filter((e) => rootOf(e).account.key === sectionKey)
+    let scope = this.entries(domain)
+    if (sectionKey) scope = scope.filter((e) => rootOf(e).account.key === sectionKey)
+
     const q = normalize(query.trim())
-    if (q === '') return scope
+    if (!q) return scope
 
     const digits = q.replaceAll(' ', '')
-    const numberQuery = /^\d+$/.test(digits)
-    const terms = q.split(' ').filter(Boolean)
+    const isNumber = /^\d+$/.test(digits)
+    const terms = q.split(' ')
 
-    const ranked: Array<[number, Entry]> = []
+    const ranked: [number, Entry][] = []
     for (const entry of scope) {
       const { number } = entry.account
-      let rank: number
-      if (numberQuery && number.startsWith(digits)) rank = 0
-      else if (numberQuery && number.includes(digits)) rank = 1
-      else if (terms.every((t) => normalize(entry.account.name[language]).includes(t))) rank = 2
-      else if (terms.every((t) => entry.searchIndex.includes(t))) rank = 3
+      let rank
+      if (isNumber && number.startsWith(digits)) rank = 0
+      else if (isNumber && number.includes(digits)) rank = 1
+      else if (terms.every((t) => entry.searchName[language].includes(t))) rank = 2
+      else if (terms.every((t) => entry.searchText.includes(t))) rank = 3
       else continue
       ranked.push([rank, entry])
     }
-    // Array.prototype.sort стабилен — порядок внутри ранга сохраняется.
     return ranked.sort((a, b) => a[0] - b[0]).map(([, entry]) => entry)
   }
 }
 
-/** Раздел верхнего уровня, к которому относится счет (сам счет, если он раздел). */
 export function rootOf(entry: Entry): Entry {
   let node = entry
   while (node.parent) node = node.parent
   return node
 }
 
-/** Предки от раздела до непосредственного родителя. */
 export function ancestorsOf(entry: Entry): Entry[] {
   const result: Entry[] = []
-  for (let node = entry.parent; node; node = node.parent) result.push(node)
-  return result.reverse()
+  for (let node = entry.parent; node; node = node.parent) result.unshift(node)
+  return result
 }
 
-/** Записи с неизвестным планом или без номера пропускаются. */
+export function toDetails(entry: Entry): AccountDetails {
+  return {
+    ...toLink(entry),
+    // Описания предков нужны: счет без своего текста показывает описание группы.
+    ancestors: ancestorsOf(entry).map(toLink),
+    children: entry.children.map((child) => ({ ...toLink(child), description: EMPTY })),
+  }
+}
+
 export function parseRecords(records: AccountRecord[]): Account[] {
-  const accounts: Account[] = []
-  for (const record of records) {
-    const number = record.number?.trim() ?? ''
-    if (number === '' || !isAccountDomain(record.domain)) continue
-    const parent = record.parent?.trim()
-    accounts.push({
+  return records.flatMap((record) => {
+    const number = record.number?.trim()
+    if (!number || !oneOf(ACCOUNT_DOMAINS, record.domain)) return []
+    return {
+      key: `${record.domain}:${number}`,
       number,
       domain: record.domain,
-      name: toLocalized(record.name),
-      description: toLocalized(record.desc),
-      parentNumber: parent ? parent : null,
-      key: accountKey(record.domain, number),
-    })
-  }
-  return accounts
+      name: localized(record.name),
+      description: localized(record.desc),
+      parentNumber: record.parent?.trim() || null,
+    }
+  })
 }
 
-function toLocalized(value: Partial<Localized> | undefined): Localized {
-  return {
-    tj: value?.tj?.trim() ?? '',
-    ru: value?.ru?.trim() ?? '',
-    en: value?.en?.trim() ?? '',
-  }
+const EMPTY: Localized = { tj: '', ru: '', en: '' }
+
+function localized(value?: Partial<Localized>): Localized {
+  return { tj: value?.tj?.trim() ?? '', ru: value?.ru?.trim() ?? '', en: value?.en?.trim() ?? '' }
 }
 
-function buildSearchIndex(account: Account): string {
+function toLink({ account }: Entry): AccountLink {
+  const { key, domain, number, name, description } = account
+  return { key, domain, number, name, description }
+}
+
+function createEntry(account: Account, parent: Entry | null): Entry {
   const { name, description } = account
-  return normalize(
-    [account.number, name.tj, name.ru, name.en, description.tj, description.ru, description.en].join(' '),
-  )
-}
-
-function makeEntry(account: Account, parent: Entry | null, depth: number): Entry {
-  const entry: Entry = { account, parent, depth, children: [], searchIndex: buildSearchIndex(account) }
+  const searchName = { tj: normalize(name.tj), ru: normalize(name.ru), en: normalize(name.en) }
+  const entry: Entry = {
+    account,
+    parent,
+    children: [],
+    depth: parent ? parent.depth + 1 : 0,
+    slug: toSlug(account.number),
+    searchName,
+    searchText: normalize([account.number, ...Object.values(name), ...Object.values(description)].join(' ')),
+  }
   parent?.children.push(entry)
   return entry
 }
 
-/** Иерархия по номерам: 10101 → 10100 → 10000. */
-function buildByNumber(list: Account[]): Entry[] {
+// Родитель — ближайший счет, чей номер без хвостовых нулей — префикс номера: 10101 → 10100 → 10000.
+function buildFromNumbers(accounts: Account[]): Entry[] {
   const stack: Entry[] = []
-  const sorted = list.toSorted((a, b) => (a.number < b.number ? -1 : a.number > b.number ? 1 : 0))
-  return sorted.map((account) => {
-    const stem = trimZeros(account.number)
-    while (stack.length > 0) {
-      const topStem = trimZeros(stack.at(-1)!.account.number)
-      if (topStem.length < stem.length && stem.startsWith(topStem)) break
-      stack.pop()
-    }
-    const entry = makeEntry(account, stack.at(-1) ?? null, stack.length)
-    stack.push(entry)
-    return entry
-  })
+  const stem = (number: string) => number.replace(/0+$/, '')
+  return accounts
+    .toSorted((a, b) => (a.number < b.number ? -1 : a.number > b.number ? 1 : 0))
+    .map((account) => {
+      const own = stem(account.number)
+      while (stack.length) {
+        const top = stem(stack.at(-1)!.account.number)
+        if (top.length < own.length && own.startsWith(top)) break
+        stack.pop()
+      }
+      const entry = createEntry(account, stack.at(-1) ?? null)
+      stack.push(entry)
+      return entry
+    })
 }
 
-/** Иерархия из данных (исламский и бизнес-план); порядок — как в документе. */
-function buildExplicit(list: Account[]): Entry[] {
+// Исламский и бизнес-план: родитель указан в данных, порядок — как в документе.
+function buildFromParents(accounts: Account[]): Entry[] {
   const byNumber = new Map<string, Entry>()
-  return list.map((account) => {
+  return accounts.map((account) => {
     const parent = account.parentNumber ? (byNumber.get(account.parentNumber) ?? null) : null
-    const entry = makeEntry(account, parent, parent ? parent.depth + 1 : 0)
+    const entry = createEntry(account, parent)
     byNumber.set(account.number, entry)
     return entry
   })
-}
-
-function trimZeros(number: string): string {
-  return number.replace(/0+$/, '')
 }

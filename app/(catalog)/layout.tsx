@@ -1,6 +1,3 @@
-import type { ReactNode } from 'react'
-import { CatalogLayout } from '@/views/catalog-layout'
+import { CatalogLayout } from '@/app'
 
-export default function Layout({ children }: { children: ReactNode }) {
-  return <CatalogLayout>{children}</CatalogLayout>
-}
+export default CatalogLayout

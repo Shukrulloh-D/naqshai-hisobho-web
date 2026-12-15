@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
+import { cx } from '@/shared/lib'
 import styles from './CenteredMessage.module.css'
 
-/** Сообщение по центру пустой области: «ничего не найдено», ошибка загрузки и т.п. */
-export function CenteredMessage({ children }: { children: ReactNode }) {
-  return <div className={styles.message}>{children}</div>
+export function CenteredMessage({ children, fill = false }: { children: ReactNode; fill?: boolean }) {
+  return <div className={cx(styles.message, fill && styles.fill)}>{children}</div>
 }

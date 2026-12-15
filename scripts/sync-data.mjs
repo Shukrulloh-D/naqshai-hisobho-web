@@ -1,21 +1,49 @@
-// Копирует данные справочника из Android-проекта в веб-версию.
-// Источник по умолчанию — ~/fehrist; другой путь: FEHRIST_DIR=/путь npm run sync-data
-import { copyFileSync, existsSync, readFileSync } from 'node:fs'
-import { homedir } from 'node:os'
-import { join } from 'node:path'
+// Данные справочника живут в Android-репозитории; сюда они только копируются.
+//
+//   node scripts/sync-data.mjs               скачать с GitHub (так делает сборка на GitHub Actions)
+//   node scripts/sync-data.mjs --local       взять из соседней папки ../fehrist (или FEHRIST_DIR)
+//   node scripts/sync-data.mjs --if-missing  ничего не делать, если файл уже есть
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const androidDir = process.env.FEHRIST_DIR ?? join(homedir(), 'fehrist')
-const source = join(androidDir, 'app/src/main/assets/accounts.json')
-const target = new URL('../public/data/accounts.json', import.meta.url)
+const ASSET = 'app/src/main/assets/accounts.json'
+const REMOTE = `https://raw.githubusercontent.com/Shukrulloh-D/Naqshai-Hisobho/main/${ASSET}`
 
-if (!existsSync(source)) {
-  console.error(`Не найден файл данных: ${source}`)
-  process.exit(1)
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const target = resolve(root, 'public/data/accounts.json')
+const args = new Set(process.argv.slice(2))
+
+if (args.has('--if-missing') && existsSync(target)) process.exit(0)
+
+let text
+if (args.has('--local')) {
+  const source = resolve(process.env.FEHRIST_DIR ?? resolve(root, '../fehrist'), ASSET)
+  if (!existsSync(source)) fail(`Нет файла ${source}. Укажите путь к Android-проекту: FEHRIST_DIR=...`)
+  text = readFileSync(source, 'utf8')
+} else {
+  const response = await fetch(REMOTE)
+  if (!response.ok) fail(`${REMOTE}: ${response.status} ${response.statusText}`)
+  text = await response.text()
 }
 
-const records = JSON.parse(readFileSync(source, 'utf8'))
-copyFileSync(source, target)
+let records
+try {
+  records = JSON.parse(text)
+} catch (error) {
+  fail(`accounts.json не разбирается как JSON: ${error.message}`)
+}
+if (!Array.isArray(records) || records.length === 0) fail('accounts.json пустой или не массив')
 
-const byDomain = Object.groupBy(records, (r) => r.domain)
-const summary = Object.entries(byDomain).map(([d, list]) => `${d} ${list.length}`).join(', ')
-console.log(`Скопировано ${records.length} счетов (${summary})`)
+mkdirSync(dirname(target), { recursive: true })
+writeFileSync(target, text)
+
+const counts = Object.entries(Object.groupBy(records, (r) => r.domain))
+  .map(([domain, list]) => `${domain} ${list.length}`)
+  .join(', ')
+console.log(`accounts.json: ${records.length} счетов (${counts})`)
+
+function fail(message) {
+  console.error(message)
+  process.exit(1)
+}

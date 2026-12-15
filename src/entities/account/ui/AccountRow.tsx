@@ -10,21 +10,20 @@ import styles from './AccountRow.module.css'
 interface AccountRowProps {
   entry: Entry
   language: Language
-  /** Плоский список (поиск, избранное): без отступов, с названием родителя. */
-  flat: boolean
+  // Плоский список (поиск, избранное): без отступов, с названием родителя.
+  flat?: boolean
   selected?: boolean
-  /** Слот справа — например, кнопка избранного. */
   action?: ReactNode
 }
 
-export function AccountRow({ entry, language, flat, selected = false, action }: AccountRowProps) {
-  const { account } = entry
-  const isHeader = entry.depth === 0 && !flat
-  const indent = flat ? 0 : Math.min(Math.max(entry.depth - 1, 0), 3)
+export function AccountRow({ entry, language, flat = false, selected = false, action }: AccountRowProps) {
+  const { account, parent, depth, children } = entry
+  const isSection = depth === 0 && !flat
+  const indent = flat ? 0 : Math.min(Math.max(depth - 1, 0), 3)
 
   return (
     <li
-      className={cx(styles.row, isHeader && styles.header, selected && styles.selected)}
+      className={cx(styles.row, isSection && styles.section, selected && styles.selected)}
       style={{ '--indent': indent } as CSSProperties}
     >
       <Link
@@ -33,12 +32,12 @@ export function AccountRow({ entry, language, flat, selected = false, action }: 
         aria-current={selected ? 'page' : undefined}
         scroll={false}
       >
-        <NumberBadge number={account.number} strong={isHeader} />
+        <NumberBadge number={account.number} strong={isSection} />
         <span className={styles.text}>
-          <span className={cx(styles.name, (isHeader || entry.children.length > 0) && styles.bold)}>
+          <span className={cx(styles.name, (isSection || children.length > 0) && styles.bold)}>
             {account.name[language]}
           </span>
-          {flat && entry.parent && <span className={styles.parent}>{entry.parent.account.name[language]}</span>}
+          {flat && parent && <span className={styles.parent}>{parent.account.name[language]}</span>}
         </span>
       </Link>
       {action}

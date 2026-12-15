@@ -2,12 +2,12 @@
   display: flex;
   align-items: center;
   padding-right: 0.25rem;
-  /* Браузер не рисует строки за пределами экрана — тысячи строк без виртуализации. */
+  /* Строки за экраном не рендерятся — тысячи строк без виртуализации. */
   content-visibility: auto;
   contain-intrinsic-size: auto 3.5rem;
 }
 
-.header {
+.section {
   background: var(--surface-container);
 }
 
@@ -26,7 +26,7 @@
   text-decoration: none;
 }
 
-.header .link {
+.section .link {
   padding-block: 0.75rem;
 }
 
@@ -34,7 +34,7 @@
   background: var(--state-hover);
 }
 
-.header:hover,
+.section:hover,
 .selected:hover {
   filter: brightness(0.98);
 }
@@ -54,7 +54,7 @@
   line-height: 1.4;
 }
 
-.header .name {
+.section .name {
   font-size: 1.0625rem;
 }
 

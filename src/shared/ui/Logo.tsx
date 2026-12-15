@@ -1,9 +1,6 @@
-import styles from './Logo.module.css'
-
-/** Логотип приложения: тот же рисунок, что у иконки Android (ic_launcher_foreground). */
 export function Logo({ size = 40 }: { size?: number }) {
   return (
-    <svg className={styles.logo} width={size} height={size} viewBox="18 18 72 72" aria-hidden="true">
+    <svg style={{ display: 'block', flex: 'none' }} width={size} height={size} viewBox="18 18 72 72" aria-hidden="true">
       <rect x="18" y="18" width="72" height="72" rx="18" fill="var(--brand-green)" />
       <path
         d="M36 33h12a5 5 0 0 1 5 5v12a5 5 0 0 1-5 5H36a5 5 0 0 1-5-5V38a5 5 0 0 1 5-5z"

@@ -1,28 +1,24 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { numberToSlug, readCatalog, toDetailData } from '@/entities/account/server'
-import { isAccountDomain } from '@/shared/config/domains'
-import { AccountView } from '@/views/account'
+import { readCatalog, toDetails } from '@/entities/account/server'
+import { AccountDetails } from '@/widgets/account-details'
 
-// Сайт статический: страница каждого счета создается при сборке, других адресов нет.
+type Props = PageProps<'/account/[domain]/[slug]'>
+
 export const dynamicParams = false
 
 export async function generateStaticParams() {
   const catalog = await readCatalog()
-  return catalog.domains.flatMap((domain) =>
-    catalog.entries(domain).map((e) => ({ domain, slug: numberToSlug(e.account.number) })),
-  )
+  return catalog.domains.flatMap((domain) => catalog.entries(domain).map(({ slug }) => ({ domain, slug })))
 }
 
-async function findEntry(params: PageProps<'/account/[domain]/[slug]'>['params']) {
+async function findEntry({ params }: Props) {
   const { domain, slug } = await params
-  if (!isAccountDomain(domain)) return undefined
-  const catalog = await readCatalog()
-  return catalog.findBySlug(domain, decodeURIComponent(slug))
+  return (await readCatalog()).findBySlug(domain, decodeURIComponent(slug))
 }
 
-export async function generateMetadata({ params }: PageProps<'/account/[domain]/[slug]'>): Promise<Metadata> {
-  const entry = await findEntry(params)
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const entry = await findEntry(props)
   if (!entry) return {}
   const { number, name, description } = entry.account
   return {
@@ -31,8 +27,8 @@ export async function generateMetadata({ params }: PageProps<'/account/[domain]/
   }
 }
 
-export default async function AccountPage({ params }: PageProps<'/account/[domain]/[slug]'>) {
-  const entry = await findEntry(params)
+export default async function AccountPage(props: Props) {
+  const entry = await findEntry(props)
   if (!entry) notFound()
-  return <AccountView data={toDetailData(entry)} />
+  return <AccountDetails account={toDetails(entry)} />
 }

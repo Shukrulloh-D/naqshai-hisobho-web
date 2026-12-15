@@ -1,32 +1,45 @@
-import type { AccountDomain } from '@/shared/config/domains'
+import type { AccountDomain } from '@/shared/config'
 import type { Localized } from '@/shared/i18n'
 
-/** Запись в accounts.json — в том виде, как ее пишут скрипты Android-проекта. */
+// Запись в accounts.json, как ее пишут скрипты Android-проекта (tools/accounts_io.py).
 export interface AccountRecord {
   number: string
   domain: string
   name?: Partial<Localized>
   desc?: Partial<Localized>
-  /** Явный родитель (исламский и бизнес-план); иначе родитель вычисляется по номеру. */
   parent?: string
 }
 
 export interface Account {
+  key: string
   number: string
   domain: AccountDomain
   name: Localized
   description: Localized
   parentNumber: string | null
-  /** Уникальный ключ: номера уникальны только внутри одного плана. */
-  key: string
 }
 
-/** Узел дерева счетов. */
 export interface Entry {
   account: Account
   parent: Entry | null
-  depth: number
   children: Entry[]
-  /** Нормализованный текст для поиска: номер, названия и описания на всех языках. */
-  searchIndex: string
+  depth: number
+  slug: string
+  // Нормализованный текст для поиска: название на каждом языке и все сразу.
+  searchName: Localized
+  searchText: string
+}
+
+export interface AccountLink {
+  key: string
+  domain: AccountDomain
+  number: string
+  name: Localized
+  description: Localized
+}
+
+// Данные карточки собираются при сборке и попадают прямо в HTML страницы.
+export interface AccountDetails extends AccountLink {
+  ancestors: AccountLink[]
+  children: AccountLink[]
 }

@@ -5,7 +5,6 @@ import styles from './IconButton.module.css'
 
 interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   icon: IconName
-  /** Текст для скринридеров и всплывающей подсказки. */
   label: string
 }
 

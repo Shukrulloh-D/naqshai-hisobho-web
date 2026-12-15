@@ -1,10 +1,10 @@
+import { readFileSync } from 'node:fs'
 import type { NextConfig } from 'next'
 
-/**
- * Сайт полностью статический (`next build` → папка `out/`), сервер не нужен.
- * BASE_PATH задается, если сайт лежит не в корне домена, например на GitHub Pages:
- * BASE_PATH=/naqshai-hisobho-web npm run build
- */
+const { version } = JSON.parse(readFileSync('./package.json', 'utf8'))
+
+// Сайт статический: `next build` кладет готовые файлы в out/.
+// BASE_PATH нужен, если сайт открывается не из корня домена (GitHub Pages: /naqshai-hisobho-web).
 const basePath = process.env.BASE_PATH ?? ''
 
 const nextConfig: NextConfig = {
@@ -15,6 +15,7 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
   env: {
     NEXT_PUBLIC_BASE_PATH: basePath,
+    NEXT_PUBLIC_APP_VERSION: version,
   },
 }
 

@@ -1,0 +1,5 @@
+.caption {
+  margin: 0.25rem 0 0 0.25rem;
+  color: var(--on-surface-variant);
+  font-size: 0.8125rem;
+}

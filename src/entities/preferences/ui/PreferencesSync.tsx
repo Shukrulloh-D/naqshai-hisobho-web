@@ -1,23 +1,24 @@
 'use client'
 
 import { useEffect } from 'react'
-import { LANGUAGE_HTML_CODE } from '@/shared/i18n'
+import { HTML_LANG } from '@/shared/i18n'
 import { usePreferences } from '../model/store'
 
-/** Переносит настройки на <html>: язык, тему, размер шрифта. Ничего не рисует. */
 export function PreferencesSync() {
   const { language, theme, textSize } = usePreferences()
 
   useEffect(() => {
     const html = document.documentElement
-    html.lang = LANGUAGE_HTML_CODE[language]
-    if (theme === 'system') delete html.dataset.theme
-    else html.dataset.theme = theme
-    if (textSize === 'normal') delete html.dataset.textSize
-    else html.dataset.textSize = textSize
-    // React уже отрисовал страницу на нужном языке — можно показывать.
+    html.lang = HTML_LANG[language]
+    setAttr(html, 'theme', theme === 'system' ? null : theme)
+    setAttr(html, 'textSize', textSize === 'normal' ? null : textSize)
     delete html.dataset.hydrating
   }, [language, theme, textSize])
 
   return null
+}
+
+function setAttr(el: HTMLElement, name: string, value: string | null) {
+  if (value === null) delete el.dataset[name]
+  else el.dataset[name] = value
 }

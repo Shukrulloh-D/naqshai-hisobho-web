@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
-import { AppProviders } from '@/app'
-import { PREFERENCES_BOOT_SCRIPT } from '@/entities/preferences'
-import { APP_BRAND } from '@/shared/config/site'
+import { BOOT_SCRIPT, PreferencesSync } from '@/entities/preferences'
+import { APP_BRAND } from '@/shared/config'
+import { WelcomeDialog } from '@/widgets/welcome'
 import '@/app/styles/globals.css'
 
 export const metadata: Metadata = {
@@ -21,13 +21,15 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    // Атрибуты <html> меняет скрипт ниже до гидратации — это ожидаемо.
+    // BOOT_SCRIPT меняет атрибуты <html> до гидратации
     <html lang="tg" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: PREFERENCES_BOOT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
       </head>
       <body>
-        <AppProviders>{children}</AppProviders>
+        <PreferencesSync />
+        {children}
+        <WelcomeDialog />
       </body>
     </html>
   )

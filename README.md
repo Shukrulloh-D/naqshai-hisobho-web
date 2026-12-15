@@ -1,54 +1,76 @@
 # Naqshai Hisobho — веб-версия
 
 Справочник планов бухгалтерских счетов Республики Таджикистан на таджикском, русском и английском.
-Веб-версия Android-приложения [Naqshai-Hisobho](https://github.com/Shukrulloh-D/Naqshai-Hisobho):
-те же данные, поиск, избранное, недавние, темы и размер шрифта.
+Веб-версия Android-приложения [Naqshai-Hisobho](https://github.com/Shukrulloh-D/Naqshai-Hisobho), данные те же.
 
-Стек: Next.js 16 (App Router, статический экспорт), React 19 + React Compiler, TypeScript, CSS Modules,
-Vitest. Архитектура — Feature-Sliced Design. Сервер не нужен: `npm run build` дает папку `out/` с готовым сайтом.
+Next.js 16 (статический экспорт, сервер не нужен), React 19 с React Compiler, TypeScript, CSS Modules, Vitest.
 
 ## Команды
 
 ```sh
 npm install
 npm run dev          # http://localhost:3000
-npm run build        # статический сайт в out/ (~5000 страниц счетов, ~1 мин)
-npm run preview      # посмотреть собранный сайт: http://localhost:4173
+npm run build        # готовый сайт в out/, около минуты: страница на каждый из 5034 счетов
+npm run preview      # открыть out/ на http://localhost:4173
 npm run lint
 npm run typecheck
-npm test             # unit-тесты каталога и настроек
-npm run sync-data    # обновить данные из Android-проекта (~/fehrist или FEHRIST_DIR=...)
+npm test
+npm run sync-data        # скачать свежий accounts.json из репозитория Naqshai-Hisobho
+npm run sync-data:local  # взять его из соседней папки ../fehrist (или FEHRIST_DIR=...)
 ```
+
+## Структура
+
+Feature-Sliced Design. Слой импортирует только слои ниже себя:
+`app → widgets → features → entities → shared`.
+
+```
+app/                         маршруты Next.js; роль слоя pages — собирают страницу из виджетов
+src/
+  app/                       глобальные стили, layout с двумя панелями
+  widgets/
+    account-list/            левая панель: поиск, фильтры, список
+    account-details/         карточка счета
+    settings/                страница настроек
+    welcome/                 выбор языка при первом визите
+  features/
+    account-filter/          поиск, выбор плана, разделы, «только избранное»
+    toggle-favorite/
+    share-account/           копировать / поделиться
+    change-preferences/      язык, тема, размер шрифта
+  entities/
+    account/                 модель, дерево счетов, поиск (порт AccountCatalog.kt), строка списка
+    preferences/             настройки в localStorage
+  shared/
+    config/  i18n/  lib/  ui/
+```
+
+У каждого слайса публичный API — `index.ts`. Серверный код счетов (чтение файла при сборке) —
+отдельно в `entities/account/server.ts`, клиентские хуки — в `shared/lib/react`.
+
+## Как это работает
+
+- Страницы счетов `/account/{план}/{номер}/` создаются при сборке, данные карточки уже в HTML.
+- Левая панель загружает `public/data/accounts.json` в браузере один раз; поиск идет по нему.
+- Настройки, избранное и недавние — в `localStorage`. Скрипт в `<head>` применяет тему и размер шрифта
+  до первой отрисовки.
 
 ## Данные
 
-`public/data/accounts.json` — копия `app/src/main/assets/accounts.json` из Android-проекта.
-Сами данные правятся только там (скрипты `tools/`, проверка `DataQualityTest`), сюда — через `npm run sync-data`.
-Формат и источники описаны в README Android-проекта.
+Единственный источник — `app/src/main/assets/accounts.json` в репозитории
+[Naqshai-Hisobho](https://github.com/Shukrulloh-D/Naqshai-Hisobho). Здесь данные не хранятся
+(`public/data/` в `.gitignore`): `npm run dev` и `npm run build` скачивают файл, если его нет,
+а сборка на GitHub Actions всегда берет свежую версию.
 
-## Как устроено
+Чтобы проверить на сайте еще не запушенные правки данных — `npm run sync-data:local`.
 
-- Страница каждого счета (`/account/{план}/{номер}/`) генерируется при сборке: у нее свой адрес, заголовок
-  и описание для поисковиков; номер-диапазон `10100–10930` в адресе пишется через дефис.
-- Список слева загружает весь справочник в браузере один раз (`entities/account/model/catalog-store.ts`);
-  поиск, иерархия и ранжирование — порт `AccountCatalog.kt` (`entities/account/model/catalog.ts`).
-- Настройки, избранное и недавние хранятся в `localStorage` (`entities/preferences`).
-  Скрипт в `<head>` ставит тему и размер шрифта до первой отрисовки, чтобы не было «мигания».
-- На ширине от 900px — две панели (список + карточка), на телефоне — одна.
+## TypeScript 6 и 7
 
-```
-app/                      маршруты Next.js (тонкие: только связывают страницу с view)
-src/app/                  провайдеры, глобальные стили
-src/views/                страницы: каркас с двумя панелями, карточка, настройки
-src/widgets/              список счетов, карточка счета, приветствие
-src/features/             поиск, выбор плана, фильтры, избранное, поделиться, настройки
-src/entities/account      модель, каталог, поиск, строка списка
-src/entities/preferences  настройки пользователя
-src/shared/               UI-кит, тексты на 3 языках (i18n), утилиты, конфиг
-```
+`typescript` 6 нужен ESLint и `next build`: typescript-eslint работает через JS API компилятора, которого
+в TS 7 пока нет. `npm run typecheck` использует TS 7 (`typescript7`, компилятор на Go) — он быстрее.
+Когда typescript-eslint поддержит TS 7, останется одна версия.
 
 ## Публикация
 
-GitHub Pages: workflow `.github/workflows/deploy.yml` собирает сайт при push в `main`
-(в репозитории: Settings → Pages → Source: GitHub Actions). Адрес — `https://<user>.github.io/naqshai-hisobho-web/`.
-Для своего домена или Vercel/Netlify `BASE_PATH` не нужен.
+`.github/workflows/deploy.yml`: при push в `main` — проверки, сборка, публикация на GitHub Pages.
+После изменения данных в Android-репозитории сайт пересобирается вручную: Actions → Deploy → Run workflow.

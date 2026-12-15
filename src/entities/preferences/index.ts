@@ -1,5 +1,4 @@
-export { PREFERENCES_BOOT_SCRIPT } from './lib/boot-script'
-export { useStrings } from './lib/use-strings'
-export { DEFAULT_PREFERENCES, parsePreferences, type Preferences } from './model/schema'
-export { preferencesActions, usePreferences } from './model/store'
+export { BOOT_SCRIPT } from './lib/boot-script'
+export { DEFAULT_PREFERENCES, parsePreferences } from './model/schema'
+export { preferences, usePreferences, useStrings } from './model/store'
 export { PreferencesSync } from './ui/PreferencesSync'

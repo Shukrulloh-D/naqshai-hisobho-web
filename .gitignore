@@ -13,3 +13,6 @@ next-env.d.ts
 # прочее
 .DS_Store
 npm-debug.log*
+
+# данные скачиваются из Android-репозитория: npm run sync-data
+/public/data/

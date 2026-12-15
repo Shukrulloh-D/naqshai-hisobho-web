@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next'
-import { APP_BRAND, BASE_PATH } from '@/shared/config/site'
+import { APP_BRAND, BASE_PATH } from '@/shared/config'
 
 export const dynamic = 'force-static'
 

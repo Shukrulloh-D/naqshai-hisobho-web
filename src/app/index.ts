@@ -1,1 +1,1 @@
-export { AppProviders } from './providers/AppProviders'
+export { CatalogLayout } from './layouts/CatalogLayout'

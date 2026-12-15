@@ -1,8 +1,6 @@
 import type { Metadata } from 'next'
-import { SettingsView } from '@/views/settings'
+import { Settings } from '@/widgets/settings'
 
 export const metadata: Metadata = { title: 'Танзимот · Настройки' }
 
-export default function SettingsPage() {
-  return <SettingsView />
-}
+export default Settings

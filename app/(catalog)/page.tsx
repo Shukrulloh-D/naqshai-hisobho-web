@@ -1,5 +1,3 @@
-import { HomeView } from '@/views/home'
+import { NoAccountSelected } from '@/widgets/account-details'
 
-export default function HomePage() {
-  return <HomeView />
-}
+export default NoAccountSelected

@@ -11,7 +11,6 @@ interface ChoiceGroupProps<T extends string> {
   onChange: (value: T) => void
 }
 
-/** Группа радиокнопок в карточке (язык, тема, размер шрифта). */
 export function ChoiceGroup<T extends string>({ title, value, options, labelOf, onChange }: ChoiceGroupProps<T>) {
   const name = useId()
   return (

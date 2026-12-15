@@ -9,7 +9,6 @@ interface IconLinkProps<T extends string> extends LinkProps<T> {
   className?: string
 }
 
-/** Ссылка в виде круглой кнопки с иконкой (назад, настройки). */
 export function IconLink<T extends string>({ icon, label, className, ...rest }: IconLinkProps<T>) {
   return (
     <Link aria-label={label} title={label} className={cx(styles.button, className)} {...rest}>

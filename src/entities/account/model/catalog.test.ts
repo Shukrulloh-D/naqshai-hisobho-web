@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import type { AccountDomain } from '@/shared/config/domains'
+import type { AccountDomain } from '@/shared/config'
 import { normalize } from '@/shared/lib/normalize'
 import { resolveDescription, sectionLabel } from '../lib/description'
-import { numberToSlug } from '../lib/slug'
+import { toSlug } from '../lib/slug'
 import { Catalog, ancestorsOf, parseRecords, rootOf } from './catalog'
 import type { AccountRecord } from './types'
 
-// Те же случаи, что в AccountCatalogTest.kt Android-версии.
+// Те же случаи, что в AccountCatalogTest.kt.
 function acc(number: string, ru: string, domain: AccountDomain = 'credit', desc = ''): AccountRecord {
   return {
     number,
@@ -135,7 +135,7 @@ describe('разбор данных', () => {
   })
 
   it('диапазон в номере превращается в адрес с дефисом', () => {
-    expect(numberToSlug('10100–10930')).toBe('10100-10930')
+    expect(toSlug('10100–10930')).toBe('10100-10930')
   })
 })
 
@@ -146,13 +146,13 @@ describe('описание', () => {
   it('берется у ближайшей группы, если у счета своего нет', () => {
     const r = resolveDescription(child, [group], 'tj')
     expect(r.text).toBe('т')
-    expect(r.describedBy?.number).toBe('10100')
+    expect(r.group?.number).toBe('10100')
   })
 
   it('в английском режиме показывается русский текст с пометкой', () => {
     const r = resolveDescription(child, [group], 'en')
     expect(r.text).toBe('р')
-    expect(r.shownInRussian).toBe(true)
+    expect(r.inRussian).toBe(true)
   })
 
   it('подписи разделов без капса и номера части', () => {
