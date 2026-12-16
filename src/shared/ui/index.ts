@@ -1,4 +1,4 @@
-export { Button, ButtonLink } from './Button'
+export { Button, ButtonLink, ButtonNavLink } from './Button'
 export { Card } from './Card'
 export { CenteredMessage } from './CenteredMessage'
 export { Chip, ChipRow } from './Chip'

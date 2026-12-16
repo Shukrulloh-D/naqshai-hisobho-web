@@ -1,0 +1,80 @@
+import { rootOf, type Catalog, type Entry } from '@/entities/account'
+import type { Language } from '@/shared/i18n'
+import { normalize } from '@/shared/lib'
+import type { Question, QuizConfig } from './types'
+
+export const OPTIONS_PER_QUESTION = 4
+
+type Random = () => number
+
+// Счета, о которых можно спросить: с номером (не диапазоном) и названием на текущем языке.
+export function quizPool(catalog: Catalog, { domain, section }: Pick<QuizConfig, 'domain' | 'section'>, language: Language) {
+  return catalog
+    .entries(domain)
+    .filter((e) => !e.account.number.includes('–') && e.account.name[language])
+    .filter((e) => !section || rootOf(e).account.key === section)
+}
+
+export function generateQuiz(
+  catalog: Catalog,
+  config: QuizConfig,
+  language: Language,
+  random: Random = Math.random,
+  only?: Question[],
+): Question[] {
+  const pool = quizPool(catalog, config, language)
+  if (pool.length < OPTIONS_PER_QUESTION) return []
+
+  const nameOf = (e: Entry) => normalize(e.account.name[language])
+  const nameCount = new Map<string, number>()
+  for (const e of pool) nameCount.set(nameOf(e), (nameCount.get(nameOf(e)) ?? 0) + 1)
+  // «Прочие расходы» встречаются в разных группах — по такому названию номер не угадать.
+  const hasUniqueName = (e: Entry) => nameCount.get(nameOf(e)) === 1
+
+  const targets = only
+    ? only.map((q) => ({ entry: catalog.find(q.key)!, kind: q.kind }))
+    : shuffle(pool, random)
+        .slice(0, config.size)
+        .map((entry) => {
+          const kind = config.mode === 'mixed' ? (random() < 0.5 ? 'name' : 'number') : config.mode
+          return { entry, kind: kind === 'number' && !hasUniqueName(entry) ? 'name' : kind } as const
+        })
+
+  return targets.map(({ entry, kind }) => ({
+    kind,
+    key: entry.account.key,
+    options: shuffle([entry, ...distractors(entry, pool, kind, nameOf, random)], random).map((e) => e.account.key),
+  }))
+}
+
+// Неверные варианты — сначала из той же группы, потом из того же раздела, потом из всего плана:
+// так варианты похожи друг на друга и тест чему-то учит.
+function distractors(entry: Entry, pool: Entry[], kind: Question['kind'], nameOf: (e: Entry) => string, random: Random) {
+  const root = rootOf(entry)
+  const tiers = [
+    pool.filter((e) => e.parent === entry.parent),
+    pool.filter((e) => rootOf(e) === root),
+    pool,
+  ]
+  const label = kind === 'name' ? nameOf : (e: Entry) => e.account.number
+  const used = new Set([label(entry)])
+  const result: Entry[] = []
+  for (const tier of tiers) {
+    for (const e of shuffle(tier, random)) {
+      if (result.length === OPTIONS_PER_QUESTION - 1) return result
+      if (used.has(label(e))) continue
+      used.add(label(e))
+      result.push(e)
+    }
+  }
+  return result
+}
+
+function shuffle<T>(items: T[], random: Random): T[] {
+  const result = [...items]
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1))
+    ;[result[i], result[j]] = [result[j]!, result[i]!]
+  }
+  return result
+}

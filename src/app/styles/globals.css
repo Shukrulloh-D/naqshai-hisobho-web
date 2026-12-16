@@ -22,6 +22,12 @@
   --outline-variant: light-dark(#c1c9c0, #414942);
   --inverse-surface: light-dark(#2d322e, #dfe4dd);
   --inverse-on-surface: light-dark(#eef2ec, #2d322e);
+  --tertiary-container: light-dark(#ffdf9e, #5c4200);
+  --on-tertiary-container: light-dark(#261a00, #ffdf9e);
+  --success: light-dark(#1b7a3d, #7fdc9c);
+  --success-container: light-dark(#dcf3e2, #12371f);
+  --error: light-dark(#ba1a1a, #ffb4ab);
+  --error-container: light-dark(#ffdad6, #5c1612);
   --state-hover: light-dark(rgb(24 29 25 / 0.06), rgb(223 228 221 / 0.08));
 
   --radius-m: 1rem;

@@ -31,6 +31,18 @@
   text-overflow: ellipsis;
 }
 
+.headerActions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.quizLink {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.875rem 0.25rem 0.625rem;
+}
+
 .controls {
   display: flex;
   flex-direction: column;

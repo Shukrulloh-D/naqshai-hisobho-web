@@ -7,7 +7,7 @@ import { AccountRow, loadCatalog, useCatalog, type Entry } from '@/entities/acco
 import { preferences, usePreferences, useStrings } from '@/entities/preferences'
 import { DomainTabs, SearchField, SectionFilter, useAccountFilter } from '@/features/account-filter'
 import { FavoriteButton } from '@/features/toggle-favorite'
-import { Button, CenteredMessage, Icon, IconLink, Logo, Spinner } from '@/shared/ui'
+import { Button, ButtonNavLink, CenteredMessage, Icon, IconLink, Logo, Spinner } from '@/shared/ui'
 import styles from './AccountListPanel.module.css'
 
 const RECENT_LIMIT = 5
@@ -120,7 +120,13 @@ export function AccountListPanel() {
           <Logo size={32} />
           <h1>{strings.appTitle}</h1>
         </Link>
-        <IconLink href="/settings" icon="settings" label={strings.settings} />
+        <nav className={styles.headerActions}>
+          <ButtonNavLink href="/quiz" className={styles.quizLink}>
+            <Icon name="school" size={20} />
+            {strings.quiz}
+          </ButtonNavLink>
+          <IconLink href="/settings" icon="settings" label={strings.settings} />
+        </nav>
       </header>
 
       <div className={styles.controls}>

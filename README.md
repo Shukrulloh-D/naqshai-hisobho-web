@@ -2,6 +2,7 @@
 
 Справочник планов бухгалтерских счетов Республики Таджикистан на таджикском, русском и английском.
 Веб-версия Android-приложения [Naqshai-Hisobho](https://github.com/Shukrulloh-D/Naqshai-Hisobho), данные те же.
+Плюс режим «Тест» для студентов (`/quiz`): номер ↔ название счета, 4 варианта, разбор ошибок, рекорды.
 
 Next.js 16 (статический экспорт, сервер не нужен), React 19 с React Compiler, TypeScript, CSS Modules, Vitest.
 
@@ -33,11 +34,13 @@ src/
     account-details/         карточка счета
     settings/                страница настроек
     welcome/                 выбор языка при первом визите
+    quiz/                    страница теста: загрузка справочника, переходы между экранами
   features/
     account-filter/          поиск, выбор плана, разделы, «только избранное»
     toggle-favorite/
     share-account/           копировать / поделиться
     change-preferences/      язык, тема, размер шрифта
+    quiz/                    генерация вопросов, ход теста, рекорды в localStorage; экраны настроек, вопроса, итога
   entities/
     account/                 модель, дерево счетов, поиск (порт AccountCatalog.kt), строка списка
     preferences/             настройки в localStorage
@@ -72,5 +75,5 @@ src/
 
 ## Публикация
 
-`.github/workflows/deploy.yml`: при push в `main` — проверки, сборка, публикация на GitHub Pages.
-После изменения данных в Android-репозитории сайт пересобирается вручную: Actions → Deploy → Run workflow.
+Сайт публикует Vercel. `.github/workflows/ci.yml` на каждый push проверяет lint, типы, тесты и сборку.
+После изменения данных в Android-репозитории сайт нужно пересобрать (Redeploy в Vercel).

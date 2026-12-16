@@ -1,6 +1,6 @@
 export { resolveDescription, sectionLabel, shareText } from './lib/description'
 export { accountHref } from './lib/slug'
-export { Catalog } from './model/catalog'
+export { Catalog, rootOf } from './model/catalog'
 export { loadCatalog, useCatalog } from './model/catalog-store'
-export type { AccountDetails, Entry } from './model/types'
+export type { AccountDetails, AccountRecord, Entry } from './model/types'
 export { AccountRow } from './ui/AccountRow'

@@ -1,0 +1,128 @@
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  text-align: center;
+}
+
+.score p {
+  margin: 0;
+}
+
+/* Кольцо прогресса: conic-gradient до --percent. */
+.percent {
+  display: grid;
+  place-items: center;
+  width: 8rem;
+  height: 8rem;
+  margin-bottom: 0.75rem !important;
+  border-radius: 50%;
+  background: conic-gradient(var(--primary) calc(var(--percent) * 1%), var(--surface-container-high) 0);
+}
+
+.percent span {
+  display: grid;
+  place-items: center;
+  width: 6.5rem;
+  height: 6.5rem;
+  border-radius: 50%;
+  background: var(--surface);
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.count {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.praise {
+  color: var(--on-surface-variant);
+}
+
+.newBest {
+  margin-top: 0.5rem !important;
+  padding: 0.25rem 0.875rem;
+  border-radius: 1rem;
+  background: var(--tertiary-container);
+  color: var(--on-tertiary-container);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.title {
+  margin: 0 0 0.75rem;
+  color: var(--primary);
+  font-size: 0.875rem;
+}
+
+.none {
+  margin: 0;
+  color: var(--on-surface-variant);
+}
+
+.mistakes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mistakes li {
+  padding: 0.875rem 1rem;
+  border-radius: var(--radius-m);
+  background: var(--surface-container-low);
+}
+
+.mistakes a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.mistakes a:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.mistakes dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.75rem;
+  margin: 0.5rem 0 0;
+  font-size: 0.9375rem;
+}
+
+.mistakes dt {
+  color: var(--on-surface-variant);
+}
+
+.mistakes dd {
+  margin: 0;
+}
+
+.wrong {
+  color: var(--error);
+  text-decoration: line-through;
+}
+
+.right {
+  color: var(--success);
+  font-weight: 600;
+}
