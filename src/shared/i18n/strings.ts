@@ -1,4 +1,4 @@
-import type { AccountDomain, QuizMode, TextSize, ThemeMode } from '@/shared/config'
+import type { AccountDomain, QuizLevel, QuizMode, TextSize, ThemeMode } from '@/shared/config'
 import type { Language } from './languages'
 
 // Тексты перенесены из Android-версии (ui/Strings.kt).
@@ -84,8 +84,25 @@ export interface Strings {
   quizRetryMistakes: string
   quizSettings: string
   quizKeysHint: string
+  quizStepWhat: string
+  quizStepHow: string
+  quizStepLevel: string
+  quizModeHint: Record<QuizMode, string>
+  quizLevel: Record<QuizLevel, [title: string, text: string]>
+  quizMinutes: (n: number) => string
+  quizAskNameLead: string
+  quizAskNumberLead: string
+  quizHintLabel: string
+  quizGroup: string
+  quizOpenAccount: string
+  quizTime: string
+  quizHintsUsed: (n: number) => string
+  quizReview: string
+  quizWithHint: string
   // ссылки
   copyLink: string
+  shareEmail: string
+  tips: string[]
   linkCopied: string
   numberInPlans: (number: string) => string
   searchShortcut: string
@@ -113,7 +130,14 @@ export interface Strings {
   exportFormat: string
   exportWithDescriptions: string
   exportDownload: string
-  exportHeaders: Record<'number' | 'parent' | 'level' | 'name' | 'description', string>
+  exportHeaders: Record<'plan' | 'number' | 'parent' | 'level' | 'name' | 'description', string>
+  exportPlan: string
+  exportAllPlans: string
+  exportScope: string
+  exportWholePlan: string
+  exportFavorites: (n: number) => string
+  exportRows: (n: number) => string
+  exportEmpty: string
 }
 
 const tj: Strings = {
@@ -188,7 +212,8 @@ const tj: Strings = {
   clear: 'Тоза кардан',
   quiz: 'Тест',
   quizTitle: 'Санҷиши дониш',
-  quizIntro: 'Рақам ва номи ҳисобҳоро аз ёд кунед: аз чор ҷавоб дурустро интихоб намоед.',
+  quizIntro:
+    'Санҷед, ки ҳисобҳоро чӣ қадар медонед: ба ҳар савол чор ҷавоб, дурусташ — як. Аз сатҳи осон сар кунед.',
   quizSection: 'Бахш',
   quizModeTitle: 'Саволҳо',
   quizMode: { mixed: 'Омехта', name: 'Рақам → ном', number: 'Ном → рақам' },
@@ -215,7 +240,36 @@ const tj: Strings = {
   quizRetryMistakes: 'Хатоҳоро такрор кардан',
   quizSettings: 'Танзимоти тест',
   quizKeysHint: 'Клавишҳо: 1–4 — ҷавоб, Enter — минбаъд',
+  quizStepWhat: 'Чиро меомӯзем',
+  quizStepHow: 'Савол чӣ гуна бошад',
+  quizStepLevel: 'Сатҳи душворӣ',
+  quizModeHint: {
+    mixed: 'Ҳар ду намуди савол',
+    name: 'Рақамро мебинед — номро интихоб мекунед',
+    number: 'Номро мебинед — рақамро интихоб мекунед',
+  },
+  quizLevel: {
+    easy: ['Осон', 'Ҷавобҳои нодуруст ба дуруст тамоман монанд нестанд'],
+    normal: ['Миёна', 'Ҳамаи ҷавобҳо аз як бахши нақша'],
+    hard: ['Душвор', 'Ҳисобҳои монанд аз як гурӯҳ — барои имтиҳон'],
+  },
+  quizMinutes: (n) => `≈ ${n} дақ.`,
+  quizAskNameLead: 'Ин ҳисоб чӣ ном дорад?',
+  quizAskNumberLead: 'Рақами ин ҳисоб кадом аст?',
+  quizHintLabel: 'Ёрӣ: ду ҷавоби нодурустро хориҷ кардан',
+  quizGroup: 'Дохили гурӯҳи',
+  quizOpenAccount: 'Кушодани ҳисоб',
+  quizTime: 'Вақт',
+  quizHintsUsed: (n) => `Ёриҳо: ${n}`,
+  quizReview: 'Таҳлили саволҳо',
+  quizWithHint: 'бо ёрӣ',
   copyLink: 'Нусхаи истинод',
+  shareEmail: 'Почтаи электронӣ',
+  tips: [
+    'Барои ҷустуҷӯ / ё Ctrl+K -ро пахш кунед',
+    '★ — ҳисобро ба интихобшуда илова кунед',
+    'Истиноди ҳисобро нусха бардоред ва фиристед',
+  ],
   linkCopied: 'Истинод нусха бардошта шуд',
   numberInPlans: (n) => `Ҳисоби ${n} дар якчанд нақша ҳаст`,
   searchShortcut: 'Ҷустуҷӯ: / ё Ctrl+K',
@@ -251,7 +305,14 @@ const tj: Strings = {
   exportFormat: 'Формат',
   exportWithDescriptions: 'Бо тавсифҳо',
   exportDownload: 'Зеркашӣ',
-  exportHeaders: { number: 'Рақам', parent: 'Ҳисоби болоӣ', level: 'Сатҳ', name: 'Ном', description: 'Тавсиф' },
+  exportHeaders: { plan: 'Нақша', number: 'Рақам', parent: 'Ҳисоби болоӣ', level: 'Сатҳ', name: 'Ном', description: 'Тавсиф' },
+  exportPlan: 'Нақша',
+  exportAllPlans: 'Ҳамаи нақшаҳо',
+  exportScope: 'Чиро зеркашӣ кардан',
+  exportWholePlan: 'Тамоми нақша',
+  exportFavorites: (n) => `Интихобшуда (${n})`,
+  exportRows: (n) => `Сатрҳо дар файл: ${n}`,
+  exportEmpty: 'Дар интихобшуда ҳоло ҳисоб нест — дар рӯйхат ★ -ро пахш кунед.',
 }
 
 const ru: Strings = {
@@ -326,7 +387,8 @@ const ru: Strings = {
   clear: 'Очистить',
   quiz: 'Тест',
   quizTitle: 'Проверка знаний',
-  quizIntro: 'Учите номера и названия счетов: из четырёх ответов выберите верный.',
+  quizIntro:
+    'Проверьте, как вы знаете счета: на каждый вопрос четыре ответа, верный — один. Начните с лёгкого уровня.',
   quizSection: 'Раздел',
   quizModeTitle: 'Вопросы',
   quizMode: { mixed: 'Вперемешку', name: 'Номер → название', number: 'Название → номер' },
@@ -353,7 +415,36 @@ const ru: Strings = {
   quizRetryMistakes: 'Повторить ошибки',
   quizSettings: 'Настройки теста',
   quizKeysHint: 'Клавиши: 1–4 — ответ, Enter — дальше',
+  quizStepWhat: 'Что учим',
+  quizStepHow: 'Как спрашивать',
+  quizStepLevel: 'Сложность',
+  quizModeHint: {
+    mixed: 'Оба вида вопросов',
+    name: 'Видите номер — выбираете название',
+    number: 'Видите название — выбираете номер',
+  },
+  quizLevel: {
+    easy: ['Лёгкий', 'Неверные ответы совсем не похожи на верный'],
+    normal: ['Обычный', 'Все ответы из одного раздела плана'],
+    hard: ['Сложный', 'Похожие счета из одной группы — как на экзамене'],
+  },
+  quizMinutes: (n) => `≈ ${n} мин`,
+  quizAskNameLead: 'Как называется этот счёт?',
+  quizAskNumberLead: 'Какой номер у этого счёта?',
+  quizHintLabel: 'Подсказка: убрать два неверных ответа',
+  quizGroup: 'Входит в группу',
+  quizOpenAccount: 'Открыть счёт',
+  quizTime: 'Время',
+  quizHintsUsed: (n) => `Подсказок: ${n}`,
+  quizReview: 'Разбор вопросов',
+  quizWithHint: 'с подсказкой',
   copyLink: 'Скопировать ссылку',
+  shareEmail: 'Почта',
+  tips: [
+    'Нажмите / или Ctrl+K, чтобы искать',
+    '★ — добавить счёт в избранное',
+    'Ссылку на счёт можно скопировать и отправить',
+  ],
   linkCopied: 'Ссылка скопирована',
   numberInPlans: (n) => `Счёт ${n} есть в нескольких планах`,
   searchShortcut: 'Поиск: / или Ctrl+K',
@@ -389,7 +480,14 @@ const ru: Strings = {
   exportFormat: 'Формат',
   exportWithDescriptions: 'С описаниями',
   exportDownload: 'Скачать',
-  exportHeaders: { number: 'Номер', parent: 'Родительский счёт', level: 'Уровень', name: 'Название', description: 'Описание' },
+  exportHeaders: { plan: 'План', number: 'Номер', parent: 'Родительский счёт', level: 'Уровень', name: 'Название', description: 'Описание' },
+  exportPlan: 'План',
+  exportAllPlans: 'Все планы',
+  exportScope: 'Что выгрузить',
+  exportWholePlan: 'Весь план',
+  exportFavorites: (n) => `Избранное (${n})`,
+  exportRows: (n) => `Строк в файле: ${n}`,
+  exportEmpty: 'В избранном пока нет счетов — нажмите ★ в списке.',
 }
 
 const en: Strings = {
@@ -463,7 +561,8 @@ const en: Strings = {
   clear: 'Clear',
   quiz: 'Quiz',
   quizTitle: 'Test your knowledge',
-  quizIntro: 'Learn account numbers and names: pick the right answer out of four.',
+  quizIntro:
+    'See how well you know the accounts: four answers per question, one is right. Start with the easy level.',
   quizSection: 'Section',
   quizModeTitle: 'Questions',
   quizMode: { mixed: 'Mixed', name: 'Number → name', number: 'Name → number' },
@@ -490,7 +589,36 @@ const en: Strings = {
   quizRetryMistakes: 'Practice mistakes',
   quizSettings: 'Quiz settings',
   quizKeysHint: 'Keys: 1–4 to answer, Enter to continue',
+  quizStepWhat: 'What to learn',
+  quizStepHow: 'Question type',
+  quizStepLevel: 'Difficulty',
+  quizModeHint: {
+    mixed: 'Both kinds of questions',
+    name: 'See a number — pick the name',
+    number: 'See a name — pick the number',
+  },
+  quizLevel: {
+    easy: ['Easy', 'Wrong answers look nothing like the right one'],
+    normal: ['Normal', 'All answers come from the same section'],
+    hard: ['Hard', 'Similar accounts from one group — exam level'],
+  },
+  quizMinutes: (n) => `≈ ${n} min`,
+  quizAskNameLead: 'What is this account called?',
+  quizAskNumberLead: 'What is this account’s number?',
+  quizHintLabel: 'Hint: remove two wrong answers',
+  quizGroup: 'Part of group',
+  quizOpenAccount: 'Open account',
+  quizTime: 'Time',
+  quizHintsUsed: (n) => `Hints: ${n}`,
+  quizReview: 'Question review',
+  quizWithHint: 'with hint',
   copyLink: 'Copy link',
+  shareEmail: 'Email',
+  tips: [
+    'Press / or Ctrl+K to search',
+    '★ adds an account to favorites',
+    'Copy a link to any account and send it',
+  ],
   linkCopied: 'Link copied',
   numberInPlans: (n) => `Account ${n} exists in several charts`,
   searchShortcut: 'Search: / or Ctrl+K',
@@ -526,7 +654,14 @@ const en: Strings = {
   exportFormat: 'Format',
   exportWithDescriptions: 'With descriptions',
   exportDownload: 'Download',
-  exportHeaders: { number: 'Number', parent: 'Parent account', level: 'Level', name: 'Name', description: 'Description' },
+  exportHeaders: { plan: 'Chart', number: 'Number', parent: 'Parent account', level: 'Level', name: 'Name', description: 'Description' },
+  exportPlan: 'Chart',
+  exportAllPlans: 'All charts',
+  exportScope: 'What to export',
+  exportWholePlan: 'Whole chart',
+  exportFavorites: (n) => `Favorites (${n})`,
+  exportRows: (n) => `Rows in file: ${n}`,
+  exportEmpty: 'No favorites yet — tap ★ in the list.',
 }
 
 export const STRINGS: Record<Language, Strings> = { tj, ru, en }

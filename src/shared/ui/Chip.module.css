@@ -56,6 +56,10 @@
   white-space: nowrap;
 }
 
+.wrap {
+  flex-wrap: wrap;
+}
+
 /* Мышь: горизонтальную ленту без полосы прокрутки не прокрутить — переносим чипы. */
 @media (pointer: fine) {
   .row {

@@ -47,14 +47,17 @@ describe('экспорт таблиц', () => {
   })
 
   it('XLSX: правильный zip, экранирование, числа и автофильтр', async () => {
-    const blob = await toXlsx(
-      [
-        ['Номер', 'Уровень', 'Ном'],
-        ['10101', 2, 'A & B <c> "d"\u0001'],
-      ],
-      'Қарзӣ',
-      [10, 8, 40],
-    )
+    const blob = await toXlsx([
+      {
+        name: 'Қарзӣ',
+        table: [
+          ['Номер', 'Уровень', 'Ном'],
+          ['10101', 2, 'A & B <c> "d"\u0001'],
+        ],
+        widths: [10, 8, 40],
+      },
+      { name: 'Буҷетӣ', table: [['Рақам'], ['1']] },
+    ])
     const files = unzip(new Uint8Array(await blob.arrayBuffer()))
     expect(Object.keys(files)).toContain('xl/worksheets/sheet1.xml')
     const sheet = files['xl/worksheets/sheet1.xml']!
@@ -62,5 +65,8 @@ describe('экспорт таблиц', () => {
     expect(sheet).toContain('<c><v>2</v></c>')
     expect(sheet).toContain('<autoFilter ref="A1:C2"/>')
     expect(files['xl/workbook.xml']).toContain('name="Қарзӣ"')
+    expect(files['xl/workbook.xml']).toContain('<sheet name="Буҷетӣ" sheetId="2" r:id="rId2"/>')
+    expect(files['xl/worksheets/sheet2.xml']).toContain('<autoFilter ref="A1:A2"/>')
+    expect(files['xl/_rels/workbook.xml.rels']).toContain('Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles"')
   })
 })

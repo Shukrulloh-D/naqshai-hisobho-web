@@ -6,6 +6,7 @@ import { useStrings } from '@/entities/preferences'
 import {
   countCorrect,
   generateQuiz,
+  pickHidden,
   quizReducer,
   quizRecords,
   QuizQuestion,
@@ -54,7 +55,13 @@ function QuizFlow({ catalog }: { catalog: Catalog }) {
 
   function start(config: QuizConfig, only?: Question[]) {
     if (!only) quizRecords.rememberConfig(config)
-    dispatch({ type: 'start', config, questions: generateQuiz(catalog, config, language, Math.random, only), practice: !!only })
+    dispatch({
+      type: 'start',
+      config,
+      questions: generateQuiz(catalog, config, language, Math.random, only),
+      practice: !!only,
+      now: Date.now(),
+    })
     window.scrollTo({ top: 0 })
   }
 
@@ -65,7 +72,7 @@ function QuizFlow({ catalog }: { catalog: Catalog }) {
     // В рекорды идут только полные тесты, не повтор ошибок.
     const newBest =
       complete && !practice && quizRecords.submit(config, { correct: countCorrect(questions, answers), total: questions.length })
-    dispatch({ type: 'finish', newBest })
+    dispatch({ type: 'finish', newBest, now: Date.now() })
     window.scrollTo({ top: 0 })
   }
 
@@ -98,10 +105,11 @@ function QuizFlow({ catalog }: { catalog: Catalog }) {
           <QuizQuestion
             key={state.index}
             catalog={catalog}
-            question={state.questions[state.index]!}
+            questions={state.questions}
+            answers={state.answers}
             index={state.index}
-            total={state.questions.length}
-            answer={state.answers[state.index]}
+            hidden={state.hidden[state.index]}
+            onHint={() => dispatch({ type: 'hint', hide: pickHidden(state.questions[state.index]!) })}
             onAnswer={(key) => dispatch({ type: 'answer', key })}
             onNext={next}
           />
@@ -111,6 +119,8 @@ function QuizFlow({ catalog }: { catalog: Catalog }) {
             catalog={catalog}
             questions={state.questions}
             answers={state.answers}
+            hidden={state.hidden}
+            durationMs={state.finishedAt - state.startedAt}
             newBest={state.newBest}
             onAgain={() => start(state.config)}
             onRetryMistakes={(mistakes) => start(state.config, mistakes)}

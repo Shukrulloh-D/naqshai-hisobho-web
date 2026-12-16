@@ -27,7 +27,7 @@
   --success: light-dark(#1b7a3d, #7fdc9c);
   --success-container: light-dark(#dcf3e2, #12371f);
   --error: light-dark(#ba1a1a, #ffb4ab);
-  --error-container: light-dark(#ffdad6, #5c1612);
+  --error-container: light-dark(#ffdad6, #43201c);
   --state-hover: light-dark(rgb(24 29 25 / 0.06), rgb(223 228 221 / 0.08));
 
   --radius-m: 1rem;

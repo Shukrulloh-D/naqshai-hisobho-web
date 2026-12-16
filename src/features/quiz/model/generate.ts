@@ -1,4 +1,5 @@
 import { rootOf, type Catalog, type Entry } from '@/entities/account'
+import type { QuizLevel } from '@/shared/config'
 import type { Language } from '@/shared/i18n'
 import { normalize } from '@/shared/lib'
 import type { Question, QuizConfig } from './types'
@@ -43,19 +44,29 @@ export function generateQuiz(
   return targets.map(({ entry, kind }) => ({
     kind,
     key: entry.account.key,
-    options: shuffle([entry, ...distractors(entry, pool, kind, nameOf, random)], random).map((e) => e.account.key),
+    options: shuffle([entry, ...distractors(entry, pool, kind, config.level, nameOf, random)], random).map(
+      (e) => e.account.key,
+    ),
   }))
 }
 
-// Неверные варианты — сначала из той же группы, потом из того же раздела, потом из всего плана:
-// так варианты похожи друг на друга и тест чему-то учит.
-function distractors(entry: Entry, pool: Entry[], kind: Question['kind'], nameOf: (e: Entry) => string, random: Random) {
+// Откуда брать неверные варианты (по порядку, пока не наберется три):
+// легкий — из других разделов, ответы явно разные; обычный — из того же раздела;
+// сложный — из той же группы, варианты почти одинаковые.
+function distractors(
+  entry: Entry,
+  pool: Entry[],
+  kind: Question['kind'],
+  level: QuizLevel,
+  nameOf: (e: Entry) => string,
+  random: Random,
+) {
   const root = rootOf(entry)
-  const tiers = [
-    pool.filter((e) => e.parent === entry.parent),
-    pool.filter((e) => rootOf(e) === root),
-    pool,
-  ]
+  const tiers = {
+    easy: [pool.filter((e) => rootOf(e) !== root), pool.filter((e) => e.parent !== entry.parent), pool],
+    normal: [pool.filter((e) => rootOf(e) === root && e.parent !== entry.parent), pool.filter((e) => rootOf(e) === root), pool],
+    hard: [pool.filter((e) => e.parent === entry.parent), pool.filter((e) => rootOf(e) === root), pool],
+  }[level]
   const label = kind === 'name' ? nameOf : (e: Entry) => e.account.number
   const used = new Set([label(entry)])
   const result: Entry[] = []

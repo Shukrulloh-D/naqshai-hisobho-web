@@ -22,9 +22,10 @@ export function Chip({ selected, variant = 'outline', icon, className, children,
   )
 }
 
-export function ChipRow({ children, label }: { children: ReactNode; label?: string }) {
+// wrap — переносить всегда (в формах), иначе на телефоне лента прокручивается пальцем.
+export function ChipRow({ children, label, wrap }: { children: ReactNode; label?: string; wrap?: boolean }) {
   return (
-    <div className={styles.row} role="group" aria-label={label}>
+    <div className={cx(styles.row, wrap && styles.wrap)} role="group" aria-label={label}>
       {children}
     </div>
   )

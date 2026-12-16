@@ -25,7 +25,7 @@ function seeded(seed: number) {
   return () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
 }
 
-const config = { domain: 'credit', section: null, mode: 'mixed', size: 5 } as const
+const config = { domain: 'credit', section: null, mode: 'mixed', level: 'hard', size: 5 } as const
 
 describe('generateQuiz', () => {
   it('создает нужное число вопросов без повторов', () => {
@@ -71,5 +71,28 @@ describe('generateQuiz', () => {
     const quiz = generateQuiz(catalog, config, 'ru', seeded(3))
     const retry = generateQuiz(catalog, config, 'ru', seeded(4), quiz.slice(0, 2))
     expect(retry.map((q) => [q.key, q.kind])).toEqual(quiz.slice(0, 2).map((q) => [q.key, q.kind]))
+  })
+})
+
+describe('уровни сложности', () => {
+  const sameRoot = (q: { key: string; options: string[] }) =>
+    q.options.filter((k) => k !== q.key).every((k) => k.slice(7, 8) === q.key.slice(7, 8))
+
+  it('легкий: неверные варианты из другого раздела, если они есть', () => {
+    for (let seed = 1; seed < 20; seed++) {
+      for (const q of generateQuiz(catalog, { ...config, level: 'easy' }, 'ru', seeded(seed))) {
+        const otherRoot = q.options.filter((k) => k !== q.key && k[7] !== q.key[7])
+        // В другом разделе (2xxxx или 1xxxx) счетов хватает хотя бы на один вариант.
+        expect(otherRoot.length).toBeGreaterThan(0)
+      }
+    }
+  })
+
+  it('сложный: для 10101 первыми идут счета той же группы', () => {
+    const [q] = generateQuiz(catalog, { ...config, level: 'hard', mode: 'name' }, 'ru', seeded(3), [
+      { kind: 'name', key: 'credit:10101', options: [] },
+    ])
+    expect(q!.options).toEqual(expect.arrayContaining(['credit:10105', 'credit:10107']))
+    expect(sameRoot(q!)).toBe(true)
   })
 })

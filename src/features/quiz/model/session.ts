@@ -1,17 +1,28 @@
 import type { Question, QuizConfig } from './types'
 
-// practice — повтор ошибок: в рекорды не идет.
-// answers[i] — ключ выбранного варианта; пока на текущий вопрос не ответили, answers.length === index.
+interface Progress {
+  config: QuizConfig
+  questions: Question[]
+  // answers[i] — ключ выбранного варианта.
+  answers: string[]
+  // Варианты, убранные подсказкой 50/50, по номеру вопроса.
+  hidden: Record<number, string[]>
+  // Повтор ошибок: в рекорды не идет.
+  practice: boolean
+  startedAt: number
+}
+
 export type QuizState =
   | { step: 'setup' }
-  | { step: 'play'; config: QuizConfig; questions: Question[]; answers: string[]; index: number; practice: boolean }
-  | { step: 'result'; config: QuizConfig; questions: Question[]; answers: string[]; practice: boolean; newBest: boolean }
+  | ({ step: 'play'; index: number } & Progress)
+  | ({ step: 'result'; finishedAt: number; newBest: boolean } & Progress)
 
 export type QuizAction =
-  | { type: 'start'; config: QuizConfig; questions: Question[]; practice?: boolean }
+  | { type: 'start'; config: QuizConfig; questions: Question[]; practice?: boolean; now: number }
+  | { type: 'hint'; hide: string[] }
   | { type: 'answer'; key: string }
   | { type: 'next' }
-  | { type: 'finish'; newBest: boolean }
+  | { type: 'finish'; newBest: boolean; now: number }
   | { type: 'setup' }
 
 export function quizReducer(state: QuizState, action: QuizAction): QuizState {
@@ -22,25 +33,25 @@ export function quizReducer(state: QuizState, action: QuizAction): QuizState {
         config: action.config,
         questions: action.questions,
         answers: [],
-        index: 0,
+        hidden: {},
         practice: action.practice ?? false,
+        startedAt: action.now,
+        index: 0,
       }
+    case 'hint':
+      if (state.step !== 'play' || state.answers.length > state.index || state.hidden[state.index]) return state
+      return { ...state, hidden: { ...state.hidden, [state.index]: action.hide } }
     case 'answer':
       if (state.step !== 'play' || state.answers.length > state.index) return state
       return { ...state, answers: [...state.answers, action.key] }
     case 'next':
       if (state.step !== 'play' || state.answers.length <= state.index) return state
       return { ...state, index: state.index + 1 }
-    case 'finish':
+    case 'finish': {
       if (state.step !== 'play') return state
-      return {
-        step: 'result',
-        config: state.config,
-        questions: state.questions,
-        answers: state.answers,
-        practice: state.practice,
-        newBest: action.newBest,
-      }
+      const { config, questions, answers, hidden, practice, startedAt } = state
+      return { step: 'result', config, questions, answers, hidden, practice, startedAt, finishedAt: action.now, newBest: action.newBest }
+    }
     case 'setup':
       return { step: 'setup' }
   }
@@ -48,4 +59,11 @@ export function quizReducer(state: QuizState, action: QuizAction): QuizState {
 
 export function countCorrect(questions: Question[], answers: string[]) {
   return questions.filter((q, i) => answers[i] === q.key).length
+}
+
+// Два неверных варианта, которые убирает подсказка.
+export function pickHidden(question: Question, random: () => number = Math.random): string[] {
+  const wrong = question.options.filter((key) => key !== question.key)
+  wrong.splice(Math.floor(random() * wrong.length), 1)
+  return wrong
 }

@@ -41,7 +41,7 @@ src/
     account-filter/          поиск, выбор плана, разделы, «только избранное»
     toggle-favorite/
     share-account/           ссылка, копировать, поделиться
-    export-plan/             экспорт плана в .xlsx / .csv (без библиотек: shared/lib/zip.ts)
+    export-plan/             экспорт в .xlsx / .csv: план, все планы (лист на план), раздел или избранное
     change-preferences/      язык, тема, размер шрифта
     quiz/                    генерация вопросов, ход теста, рекорды в localStorage; экраны настроек, вопроса, итога
   entities/
