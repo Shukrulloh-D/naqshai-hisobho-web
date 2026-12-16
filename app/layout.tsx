@@ -14,6 +14,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   openGraph: { siteName: APP_BRAND, type: 'website', locale: 'tg_TJ', alternateLocale: ['ru_RU', 'en_US'] },
   twitter: { card: 'summary' },
+  // Подтверждение владения сайтом в Google Search Console.
+  verification: { google: 'ivjrMueXbSWE5N1sWQExxZrlHHD0HRTP3ccE6gb_M_4' },
 }
 
 export const viewport: Viewport = {
