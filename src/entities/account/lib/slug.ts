@@ -6,6 +6,12 @@ export function toSlug(number: string): string {
   return number.replaceAll('–', '-')
 }
 
+// Полный адрес карточки: номер есть в нескольких планах, поэтому план тоже в адресе.
 export function accountHref(domain: AccountDomain, number: string): Route {
-  return `/account/${domain}/${toSlug(number)}` as Route
+  return `/account/${toSlug(number)}/${domain}` as Route
+}
+
+// Короткий адрес по одному номеру: /account/10100 открывает счет или предлагает выбрать план.
+export function shortAccountHref(number: string): Route {
+  return `/account/${toSlug(number)}` as Route
 }

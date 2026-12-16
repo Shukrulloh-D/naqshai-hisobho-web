@@ -40,6 +40,8 @@ export interface AccountLink {
 
 // Данные карточки собираются при сборке и попадают прямо в HTML страницы.
 export interface AccountDetails extends AccountLink {
+  // Номер только в одном плане — для него работает короткая ссылка /account/<номер>.
+  numberIsUnique: boolean
   ancestors: AccountLink[]
   children: AccountLink[]
 }

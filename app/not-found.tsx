@@ -6,7 +6,7 @@ export default function NotFound() {
     <CenteredMessage>
       <Logo size={72} />
       <p>404 · Саҳифа ёфт нашуд · Страница не найдена</p>
-      <Link href="/">Naqshai Hisobho</Link>
+      <Link href="/accounts">Naqshai Hisobho</Link>
     </CenteredMessage>
   )
 }

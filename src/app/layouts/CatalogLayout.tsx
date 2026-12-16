@@ -8,10 +8,10 @@ import styles from './CatalogLayout.module.css'
 // Layout не пересоздается при переходах, поэтому список помнит поиск и прокрутку.
 export function CatalogLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname()
-  const { slug } = useParams<{ slug?: string }>()
+  const { number } = useParams<{ number?: string }>()
 
   return (
-    <div className={styles.layout} data-account-open={slug ? '' : undefined}>
+    <div className={styles.layout} data-account-open={number ? '' : undefined}>
       <aside className={styles.list}>
         <AccountListPanel />
       </aside>

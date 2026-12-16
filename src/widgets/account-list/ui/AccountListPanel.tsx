@@ -17,7 +17,7 @@ export function AccountListPanel() {
   const { domain, favorites, recent } = usePreferences()
   const { strings, language } = useStrings()
   const filter = useAccountFilter()
-  const params = useParams<{ domain?: string; slug?: string }>()
+  const params = useParams<{ number?: string; domain?: string }>()
   const scrollRef = useRef<HTMLDivElement>(null)
   const [showScrollUp, setShowScrollUp] = useState(false)
 
@@ -32,7 +32,8 @@ export function AccountListPanel() {
 
   const sections = catalog?.sections(domain) ?? []
   const section = sections.some((s) => s.account.key === filter.section) ? filter.section : null
-  const selected = params.domain && params.slug ? catalog?.findBySlug(params.domain, params.slug) : undefined
+  const selected =
+    params.domain && params.number ? catalog?.findBySlug(params.domain, decodeURIComponent(params.number)) : undefined
 
   let items = catalog?.search(domain, query, language, section) ?? []
   if (filter.onlyFavorites) {

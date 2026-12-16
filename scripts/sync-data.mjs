@@ -1,7 +1,7 @@
 // Данные справочника живут в Android-репозитории; сюда они только копируются.
 //
 //   node scripts/sync-data.mjs               скачать с GitHub (так делает сборка на GitHub Actions)
-//   node scripts/sync-data.mjs --local       взять из соседней папки ../fehrist (или FEHRIST_DIR)
+//   node scripts/sync-data.mjs --local       взять из соседней папки ../naqshai-hisobho (или ANDROID_DIR)
 //   node scripts/sync-data.mjs --if-missing  ничего не делать, если файл уже есть
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
@@ -18,7 +18,7 @@ if (args.has('--if-missing') && existsSync(target)) process.exit(0)
 
 let text
 if (args.has('--local')) {
-  const source = resolve(process.env.FEHRIST_DIR ?? resolve(root, '../fehrist'), ASSET)
+  const source = resolve(process.env.ANDROID_DIR ?? resolve(root, '../naqshai-hisobho'), ASSET)
   if (!existsSync(source)) fail(`Нет файла ${source}. Укажите путь к Android-проекту: FEHRIST_DIR=...`)
   text = readFileSync(source, 'utf8')
 } else {

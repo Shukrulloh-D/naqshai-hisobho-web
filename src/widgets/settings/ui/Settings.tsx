@@ -2,6 +2,7 @@
 
 import { useStrings } from '@/entities/preferences'
 import { PreferencesForm } from '@/features/change-preferences'
+import { ExportPlan } from '@/features/export-plan'
 import { ACCOUNT_DOMAINS, APP_BRAND, APP_VERSION, TELEGRAM_URL } from '@/shared/config'
 import { ButtonLink, Card, IconLink, Logo } from '@/shared/ui'
 import styles from './Settings.module.css'
@@ -12,12 +13,14 @@ export function Settings() {
   return (
     <>
       <header className={styles.toolbar}>
-        <IconLink href="/" icon="back" label={strings.back} />
+        <IconLink href="/accounts" icon="back" label={strings.back} />
         <h1>{strings.settings}</h1>
       </header>
 
       <div className={styles.content}>
         <PreferencesForm />
+
+        <ExportPlan />
 
         <Card title={strings.about}>
           <div className={styles.about}>

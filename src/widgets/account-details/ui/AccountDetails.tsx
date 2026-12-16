@@ -6,6 +6,7 @@ import { accountHref, resolveDescription, type AccountDetails as Details } from 
 import { preferences, useStrings } from '@/entities/preferences'
 import { ShareButtons } from '@/features/share-account'
 import { FavoriteButton } from '@/features/toggle-favorite'
+import { APP_BRAND } from '@/shared/config'
 import { HTML_LANG, LANGUAGE_NAME, LANGUAGES } from '@/shared/i18n'
 import { Card, Icon, IconLink, NumberBadge } from '@/shared/ui'
 import styles from './AccountDetails.module.css'
@@ -20,10 +21,15 @@ export function AccountDetails({ account }: { account: Details }) {
     preferences.setDomain(account.domain)
   }, [account.key, account.domain])
 
+  // Заголовок вкладки — на выбранном языке (из HTML приходит таджикский).
+  useEffect(() => {
+    document.title = `${account.number} — ${account.name[language]} · ${APP_BRAND}`
+  }, [account.number, account.name, language])
+
   return (
     <article>
       <header className={styles.toolbar}>
-        <IconLink href="/" icon="back" label={strings.toList} className={styles.back} />
+        <IconLink href="/accounts" icon="back" label={strings.toList} className={styles.back} />
         <span className={styles.number}>{account.number}</span>
         <FavoriteButton accountKey={account.key} />
         <ShareButtons account={account} />

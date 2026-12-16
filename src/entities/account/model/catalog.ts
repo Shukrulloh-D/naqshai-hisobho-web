@@ -9,6 +9,7 @@ export class Catalog {
   private byDomain = new Map<AccountDomain, Entry[]>()
   private byKey = new Map<string, Entry>()
   private bySlug = new Map<string, Entry>()
+  private byNumber = new Map<string, Entry[]>()
 
   constructor(accounts: Account[]) {
     const grouped = Map.groupBy(accounts, (a) => a.domain)
@@ -20,6 +21,7 @@ export class Catalog {
       for (const entry of entries) {
         this.byKey.set(entry.account.key, entry)
         this.bySlug.set(`${domain}/${entry.slug}`, entry)
+        this.byNumber.set(entry.slug, [...(this.byNumber.get(entry.slug) ?? []), entry])
       }
     }
   }
@@ -46,6 +48,15 @@ export class Catalog {
 
   findBySlug(domain: string, slug: string): Entry | undefined {
     return this.bySlug.get(`${domain}/${slug}`)
+  }
+
+  // Все планы, где есть счет с таким номером.
+  findByNumber(slug: string): Entry[] {
+    return this.byNumber.get(slug) ?? []
+  }
+
+  get numberSlugs(): string[] {
+    return [...this.byNumber.keys()]
   }
 
   sections(domain: AccountDomain): Entry[] {
@@ -92,9 +103,10 @@ export function ancestorsOf(entry: Entry): Entry[] {
   return result
 }
 
-export function toDetails(entry: Entry): AccountDetails {
+export function toDetails(entry: Entry, catalog: Catalog): AccountDetails {
   return {
     ...toLink(entry),
+    numberIsUnique: catalog.findByNumber(entry.slug).length === 1,
     // Описания предков нужны: счет без своего текста показывает описание группы.
     ancestors: ancestorsOf(entry).map(toLink),
     children: entry.children.map((child) => ({ ...toLink(child), description: EMPTY })),

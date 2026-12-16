@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import { BOOT_SCRIPT, PreferencesSync } from '@/entities/preferences'
-import { APP_BRAND } from '@/shared/config'
+import { SearchHotkey } from '@/features/account-filter'
+import { APP_BRAND, SITE_URL } from '@/shared/config'
 import { WelcomeDialog } from '@/widgets/welcome'
 import '@/app/styles/globals.css'
 
@@ -10,6 +11,9 @@ export const metadata: Metadata = {
   description:
     'Планы бухгалтерских счетов Республики Таджикистан на таджикском, русском и английском: кредитные и исламские кредитные организации, предприятия, бюджетные учреждения.',
   applicationName: APP_BRAND,
+  metadataBase: new URL(SITE_URL),
+  openGraph: { siteName: APP_BRAND, type: 'website', locale: 'tg_TJ', alternateLocale: ['ru_RU', 'en_US'] },
+  twitter: { card: 'summary' },
 }
 
 export const viewport: Viewport = {
@@ -28,6 +32,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <PreferencesSync />
+        <SearchHotkey />
         {children}
         <WelcomeDialog />
       </body>

@@ -7,17 +7,27 @@ import { Catalog } from './catalog'
 type CatalogState = { status: 'idle' | 'loading' | 'error'; catalog: null } | { status: 'ready'; catalog: Catalog }
 
 const store = createStore<CatalogState>({ status: 'idle', catalog: null })
+let pending: Promise<Catalog | null> | null = null
 
-export async function loadCatalog() {
-  if (store.get().status === 'loading' || store.get().status === 'ready') return
+// Справочник скачивается один раз; повторные вызовы получают тот же результат.
+export function loadCatalog(): Promise<Catalog | null> {
+  pending ??= fetchCatalog()
+  return pending
+}
+
+async function fetchCatalog() {
   store.set({ status: 'loading', catalog: null })
   try {
     const response = await fetch(DATA_URL)
     if (!response.ok) throw new Error(`${response.status} ${response.statusText}`)
-    store.set({ status: 'ready', catalog: Catalog.fromRecords(await response.json()) })
+    const catalog = Catalog.fromRecords(await response.json())
+    store.set({ status: 'ready', catalog })
+    return catalog
   } catch (error) {
     console.error('Failed to load accounts', error)
     store.set({ status: 'error', catalog: null })
+    pending = null // «Повторить» попробует снова
+    return null
   }
 }
 

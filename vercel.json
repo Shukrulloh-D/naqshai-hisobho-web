@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/account/:domain(credit|islamic|business|budget)/:number/",
+      "destination": "/account/:number/:domain/",
+      "permanent": true
+    },
+    {
+      "source": "/account/:domain(credit|islamic|business|budget)/:number",
+      "destination": "/account/:number/:domain/",
+      "permanent": true
+    }
+  ]
+}
