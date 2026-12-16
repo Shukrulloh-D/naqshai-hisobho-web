@@ -1,8 +1,6 @@
-// Данные справочника живут в Android-репозитории; сюда они только копируются.
-//
-//   node scripts/sync-data.mjs               скачать с GitHub (так делает сборка на GitHub Actions)
-//   node scripts/sync-data.mjs --local       взять из соседней папки ../naqshai-hisobho (или ANDROID_DIR)
-//   node scripts/sync-data.mjs --if-missing  ничего не делать, если файл уже есть
+//   node scripts/sync-data.mjs
+//   node scripts/sync-data.mjs --local
+//   node scripts/sync-data.mjs --if-missing
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
