@@ -1,11 +1,11 @@
 'use client'
 
-import { useState, type ReactNode } from 'react'
+import { useId, useState, type FormEvent, type ReactNode } from 'react'
 import { sectionLabel, type Catalog } from '@/entities/account'
 import { usePreferences, useStrings } from '@/entities/preferences'
 import { ACCOUNT_DOMAINS } from '@/shared/config'
 import { Button, Chip, ChipRow } from '@/shared/ui'
-import { OPTIONS_PER_QUESTION, quizPool } from '../model/generate'
+import { maxQuizSize, OPTIONS_PER_QUESTION, parseQuizSize, quizPool } from '../model/generate'
 import { configKey, useQuizRecords } from '../model/records'
 import { QUIZ_SIZES, type QuizConfig } from '../model/types'
 import styles from './QuizSetup.module.css'
@@ -25,6 +25,11 @@ export function QuizSetup({ catalog, onStart }: QuizSetupProps) {
     section: last?.domain === listDomain ? last.section : null,
     size: last?.size ?? QUIZ_SIZES[0],
   }))
+  // Текст поля «Своё число»; null — выбрано одно из готовых чисел.
+  const [custom, setCustom] = useState<string | null>(() =>
+    last && !(QUIZ_SIZES as readonly number[]).includes(last.size) ? String(last.size) : null,
+  )
+  const sizeId = useId()
   const update = (change: Partial<QuizConfig>) => setConfig((c) => ({ ...c, ...change }))
 
   // Разделы, где слишком мало счетов для четырех вариантов, не показываем.
@@ -34,13 +39,18 @@ export function QuizSetup({ catalog, onStart }: QuizSetupProps) {
   const section = sections.some((s) => s.account.key === config.section) ? config.section : null
   const poolSize = quizPool(catalog, { domain: config.domain, section }, language).length
   const sizes = poolSize > QUIZ_SIZES.at(-1)! ? [...QUIZ_SIZES] : [...QUIZ_SIZES.filter((s) => s < poolSize), poolSize]
-  const size = sizes.findLast((s) => s <= config.size) ?? sizes[0]!
-  const effective = { ...config, section, size }
-  const record = best[configKey(effective)]
+  const size = custom === null ? (sizes.findLast((s) => s <= config.size) ?? sizes[0]!) : parseQuizSize(custom, poolSize)
   const tooFew = poolSize < OPTIONS_PER_QUESTION
+  const effective = size === null || tooFew ? null : { ...config, section, size }
+  const record = effective && best[configKey(effective)]
+
+  function submit(event: FormEvent) {
+    event.preventDefault()
+    if (effective) onStart(effective)
+  }
 
   return (
-    <div className={styles.setup}>
+    <form className={styles.setup} onSubmit={submit}>
       <Setting title={strings.chart}>
         <ChipRow wrap>
           {ACCOUNT_DOMAINS.map((d) => (
@@ -72,21 +82,46 @@ export function QuizSetup({ catalog, onStart }: QuizSetupProps) {
       <Setting title={strings.quizSize}>
         <ChipRow wrap>
           {sizes.map((s) => (
-            <Chip key={s} selected={s === size} onClick={() => update({ size: s })}>
+            <Chip
+              key={s}
+              selected={custom === null && s === size}
+              onClick={() => {
+                update({ size: s })
+                setCustom(null)
+              }}
+            >
               {s}
             </Chip>
           ))}
+          <Chip selected={custom !== null} onClick={() => setCustom((text) => text ?? '')}>
+            {strings.quizCustomSize}
+          </Chip>
         </ChipRow>
+        {custom !== null && (
+          <div className={styles.custom}>
+            <input
+              value={custom}
+              onChange={(e) => setCustom(e.target.value.replace(/\D/g, '').slice(0, 3))}
+              inputMode="numeric"
+              autoComplete="off"
+              autoFocus={custom === ''}
+              aria-label={strings.quizSize}
+              aria-invalid={custom !== '' && size === null}
+              aria-describedby={sizeId}
+            />
+            <span id={sizeId}>{strings.quizSizeRange(maxQuizSize(poolSize))}</span>
+          </div>
+        )}
       </Setting>
 
       <div className={styles.start}>
         <p className={styles.best}>{tooFew ? strings.quizTooFew : record && strings.quizBest(record.correct, record.total)}</p>
-        <Button variant="filled" className={styles.startButton} disabled={tooFew} onClick={() => onStart(effective)}>
+        <Button variant="filled" className={styles.startButton} disabled={!effective} type="submit">
           {strings.quizStart}
         </Button>
         <p className={styles.keys}>{strings.quizKeysHint}</p>
       </div>
-    </div>
+    </form>
   )
 }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { Catalog, type AccountRecord } from '@/entities/account'
-import { generateQuiz, quizPool } from './generate'
+import { generateQuiz, parseQuizSize, quizPool } from './generate'
 import { QUIZ_LEVELS } from './types'
 
 const acc = (number: string, ru: string, domain = 'credit'): AccountRecord => ({
@@ -97,5 +97,30 @@ describe('уровни сложности', () => {
     ])
     expect(q!.options.hard).toEqual(expect.arrayContaining(['credit:10105', 'credit:10107']))
     expect(q!.options.hard.every((k) => k[7] === '1')).toBe(true)
+  })
+})
+
+describe('свое количество вопросов', () => {
+  it.each([
+    ['1', 1],
+    ['7', 7],
+    ['100', 100],
+    ['', null],
+    ['0', null],
+    ['101', null],
+    ['-5', null],
+    ['1.5', null],
+    ['abc', null],
+  ])('%s → %s', (text, size) => {
+    expect(parseQuizSize(text, 858)).toBe(size)
+  })
+
+  it('не больше, чем счетов в разделе', () => {
+    expect(parseQuizSize('25', 25)).toBe(25)
+    expect(parseQuizSize('26', 25)).toBeNull()
+  })
+
+  it('тест из одного вопроса', () => {
+    expect(generateQuiz(catalog, { ...config, size: 1 }, 'ru', seeded(1))).toHaveLength(1)
   })
 })

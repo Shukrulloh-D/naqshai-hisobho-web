@@ -2,6 +2,9 @@ import type { AccountDomain } from '@/shared/config'
 
 export const QUIZ_SIZES = [10, 20, 30] as const
 
+// Больше вопросов за один раз не пройти.
+export const MAX_QUIZ_SIZE = 100
+
 // Сложность пользователь не выбирает: она подстраивается по ответам, см. levelAfter.
 export const QUIZ_LEVELS = ['easy', 'normal', 'hard'] as const
 export type QuizLevel = (typeof QUIZ_LEVELS)[number]

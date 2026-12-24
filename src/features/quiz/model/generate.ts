@@ -1,7 +1,7 @@
 import { rootOf, type Catalog, type Entry } from '@/entities/account'
 import type { Language } from '@/shared/i18n'
 import { normalize } from '@/shared/lib'
-import type { Question, QuizConfig, QuizLevel } from './types'
+import { MAX_QUIZ_SIZE, type Question, type QuizConfig, type QuizLevel } from './types'
 
 export const OPTIONS_PER_QUESTION = 4
 
@@ -13,6 +13,15 @@ export function quizPool(catalog: Catalog, { domain, section }: Pick<QuizConfig,
     .entries(domain)
     .filter((e) => !e.account.number.includes('–') && e.account.name[language])
     .filter((e) => !section || rootOf(e).account.key === section)
+}
+
+export const maxQuizSize = (poolSize: number) => Math.min(poolSize, MAX_QUIZ_SIZE)
+
+// Число вопросов, которое ввел пользователь; null — пусто или вне границ.
+export function parseQuizSize(text: string, poolSize: number): number | null {
+  if (!/^\d+$/.test(text)) return null
+  const size = Number(text)
+  return size >= 1 && size <= maxQuizSize(poolSize) ? size : null
 }
 
 export function generateQuiz(

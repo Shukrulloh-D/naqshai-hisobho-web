@@ -41,6 +41,17 @@
   list-style: none;
 }
 
+/* Много вопросов: промежутки съели бы сами отрезки. */
+.track[data-long] {
+  gap: 0;
+  overflow: hidden;
+  border-radius: 0.1875rem;
+}
+
+.track[data-long] li {
+  border-radius: 0;
+}
+
 .track li {
   flex: 1;
   height: 0.375rem;

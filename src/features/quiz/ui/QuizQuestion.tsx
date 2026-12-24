@@ -69,7 +69,7 @@ export function QuizQuestion({ catalog, questions, answers, options, index, hidd
       </div>
 
       {/* Полоска из отрезков: каждый вопрос — свой цвет */}
-      <ol className={styles.track} aria-hidden="true">
+      <ol className={styles.track} data-long={questions.length > 30 || undefined} aria-hidden="true">
         {questions.map((q, i) => (
           <li
             key={q.key}
