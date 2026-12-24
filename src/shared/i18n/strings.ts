@@ -1,4 +1,4 @@
-import type { AccountDomain, QuizLevel, QuizMode, TextSize, ThemeMode } from '@/shared/config'
+import type { AccountDomain, TextSize, ThemeMode } from '@/shared/config'
 import type { Language } from './languages'
 
 // Тексты перенесены из Android-версии (ui/Strings.kt).
@@ -56,17 +56,11 @@ export interface Strings {
   recent: string
   clear: string
   quiz: string
-  quizTitle: string
-  quizIntro: string
   quizSection: string
-  quizModeTitle: string
-  quizMode: Record<QuizMode, string>
   quizSize: string
   quizStart: string
   quizBest: (correct: number, total: number) => string
   quizTooFew: string
-  quizAskName: (number: string) => string
-  quizAskNumber: (name: string) => string
   quizProgress: (current: number, total: number) => string
   quizNext: string
   quizShowResult: string
@@ -76,20 +70,12 @@ export interface Strings {
   quizScore: (correct: number, total: number) => string
   quizNewBest: string
   quizPraise: [excellent: string, good: string, ok: string, low: string]
-  quizMistakes: string
   quizNoMistakes: string
   quizYourAnswer: string
-  quizRightAnswer: string
   quizAgain: string
   quizRetryMistakes: string
   quizSettings: string
   quizKeysHint: string
-  quizStepWhat: string
-  quizStepHow: string
-  quizStepLevel: string
-  quizModeHint: Record<QuizMode, string>
-  quizLevel: Record<QuizLevel, [title: string, text: string]>
-  quizMinutes: (n: number) => string
   quizAskNameLead: string
   quizAskNumberLead: string
   quizHintLabel: string
@@ -180,7 +166,7 @@ const tj: Strings = {
   scrollToTop: 'Ба боло',
   language: 'Забон',
   theme: 'Мавзӯъ',
-  themeName: { system: 'Мувофиқи система', light: 'Равшан', dark: 'Торик' },
+  themeName: { system: 'Системавӣ', light: 'Равшан', dark: 'Торик' },
   textSize: 'Андозаи ҳарф',
   textSizeName: { normal: 'Муқаррарӣ', large: 'Калон', largest: 'Хеле калон' },
   about: 'Дар бораи барнома',
@@ -211,18 +197,11 @@ const tj: Strings = {
   recent: 'Охирин дидашуда',
   clear: 'Тоза кардан',
   quiz: 'Тест',
-  quizTitle: 'Санҷиши дониш',
-  quizIntro:
-    'Санҷед, ки ҳисобҳоро чӣ қадар медонед: ба ҳар савол чор ҷавоб, дурусташ — як. Аз сатҳи осон сар кунед.',
   quizSection: 'Бахш',
-  quizModeTitle: 'Саволҳо',
-  quizMode: { mixed: 'Омехта', name: 'Рақам → ном', number: 'Ном → рақам' },
   quizSize: 'Шумораи саволҳо',
   quizStart: 'Оғоз',
   quizBest: (c, n) => `Беҳтарин натиҷа: ${c} аз ${n}`,
   quizTooFew: 'Дар ин бахш барои тест ҳисобҳо кам аст.',
-  quizAskName: (n) => `Ҳисоби ${n} чӣ ном дорад?`,
-  quizAskNumber: (name) => `Рақами ҳисоби «${name}» кадом аст?`,
   quizProgress: (i, n) => `Савол ${i} аз ${n}`,
   quizNext: 'Саволи навбатӣ',
   quizShowResult: 'Натиҷа',
@@ -232,31 +211,15 @@ const tj: Strings = {
   quizScore: (c, n) => `${c} аз ${n}`,
   quizNewBest: 'Натиҷаи нави беҳтарин!',
   quizPraise: ['Аъло!', 'Хуб!', 'Бад нест, боз машқ кунед.', 'Боз кӯшиш кунед.'],
-  quizMistakes: 'Таҳлили хатоҳо',
   quizNoMistakes: 'Ҳамаи ҷавобҳо дуруст!',
   quizYourAnswer: 'Ҷавоби шумо',
-  quizRightAnswer: 'Ҷавоби дуруст',
   quizAgain: 'Боз як бор',
   quizRetryMistakes: 'Хатоҳоро такрор кардан',
   quizSettings: 'Танзимоти тест',
   quizKeysHint: 'Клавишҳо: 1–4 — ҷавоб, Enter — минбаъд',
-  quizStepWhat: 'Чиро меомӯзем',
-  quizStepHow: 'Савол чӣ гуна бошад',
-  quizStepLevel: 'Сатҳи душворӣ',
-  quizModeHint: {
-    mixed: 'Ҳар ду намуди савол',
-    name: 'Рақамро мебинед — номро интихоб мекунед',
-    number: 'Номро мебинед — рақамро интихоб мекунед',
-  },
-  quizLevel: {
-    easy: ['Осон', 'Ҷавобҳои нодуруст ба дуруст тамоман монанд нестанд'],
-    normal: ['Миёна', 'Ҳамаи ҷавобҳо аз як бахши нақша'],
-    hard: ['Душвор', 'Ҳисобҳои монанд аз як гурӯҳ — барои имтиҳон'],
-  },
-  quizMinutes: (n) => `≈ ${n} дақ.`,
   quizAskNameLead: 'Ин ҳисоб чӣ ном дорад?',
   quizAskNumberLead: 'Рақами ин ҳисоб кадом аст?',
-  quizHintLabel: 'Ёрӣ: ду ҷавоби нодурустро хориҷ кардан',
+  quizHintLabel: 'Ёрӣ 50/50',
   quizGroup: 'Дохили гурӯҳи',
   quizOpenAccount: 'Кушодани ҳисоб',
   quizTime: 'Вақт',
@@ -355,7 +318,7 @@ const ru: Strings = {
   scrollToTop: 'Наверх',
   language: 'Язык',
   theme: 'Тема',
-  themeName: { system: 'Как в системе', light: 'Светлая', dark: 'Тёмная' },
+  themeName: { system: 'Системная', light: 'Светлая', dark: 'Тёмная' },
   textSize: 'Размер шрифта',
   textSizeName: { normal: 'Обычный', large: 'Крупный', largest: 'Очень крупный' },
   about: 'О приложении',
@@ -386,18 +349,11 @@ const ru: Strings = {
   recent: 'Недавно просмотренные',
   clear: 'Очистить',
   quiz: 'Тест',
-  quizTitle: 'Проверка знаний',
-  quizIntro:
-    'Проверьте, как вы знаете счета: на каждый вопрос четыре ответа, верный — один. Начните с лёгкого уровня.',
   quizSection: 'Раздел',
-  quizModeTitle: 'Вопросы',
-  quizMode: { mixed: 'Вперемешку', name: 'Номер → название', number: 'Название → номер' },
   quizSize: 'Количество вопросов',
   quizStart: 'Начать',
   quizBest: (c, n) => `Лучший результат: ${c} из ${n}`,
   quizTooFew: 'В этом разделе слишком мало счетов для теста.',
-  quizAskName: (n) => `Как называется счёт ${n}?`,
-  quizAskNumber: (name) => `Какой номер у счёта «${name}»?`,
   quizProgress: (i, n) => `Вопрос ${i} из ${n}`,
   quizNext: 'Дальше',
   quizShowResult: 'Результат',
@@ -407,31 +363,15 @@ const ru: Strings = {
   quizScore: (c, n) => `${c} из ${n}`,
   quizNewBest: 'Новый рекорд!',
   quizPraise: ['Отлично!', 'Хорошо!', 'Неплохо, потренируйтесь ещё.', 'Попробуйте ещё раз.'],
-  quizMistakes: 'Разбор ошибок',
   quizNoMistakes: 'Ни одной ошибки!',
   quizYourAnswer: 'Ваш ответ',
-  quizRightAnswer: 'Правильный ответ',
   quizAgain: 'Ещё раз',
   quizRetryMistakes: 'Повторить ошибки',
   quizSettings: 'Настройки теста',
   quizKeysHint: 'Клавиши: 1–4 — ответ, Enter — дальше',
-  quizStepWhat: 'Что учим',
-  quizStepHow: 'Как спрашивать',
-  quizStepLevel: 'Сложность',
-  quizModeHint: {
-    mixed: 'Оба вида вопросов',
-    name: 'Видите номер — выбираете название',
-    number: 'Видите название — выбираете номер',
-  },
-  quizLevel: {
-    easy: ['Лёгкий', 'Неверные ответы совсем не похожи на верный'],
-    normal: ['Обычный', 'Все ответы из одного раздела плана'],
-    hard: ['Сложный', 'Похожие счета из одной группы — как на экзамене'],
-  },
-  quizMinutes: (n) => `≈ ${n} мин`,
   quizAskNameLead: 'Как называется этот счёт?',
   quizAskNumberLead: 'Какой номер у этого счёта?',
-  quizHintLabel: 'Подсказка: убрать два неверных ответа',
+  quizHintLabel: 'Подсказка 50/50',
   quizGroup: 'Входит в группу',
   quizOpenAccount: 'Открыть счёт',
   quizTime: 'Время',
@@ -530,7 +470,7 @@ const en: Strings = {
   scrollToTop: 'Back to top',
   language: 'Language',
   theme: 'Theme',
-  themeName: { system: 'System default', light: 'Light', dark: 'Dark' },
+  themeName: { system: 'System', light: 'Light', dark: 'Dark' },
   textSize: 'Text size',
   textSizeName: { normal: 'Normal', large: 'Large', largest: 'Extra large' },
   about: 'About',
@@ -560,18 +500,11 @@ const en: Strings = {
   recent: 'Recently viewed',
   clear: 'Clear',
   quiz: 'Quiz',
-  quizTitle: 'Test your knowledge',
-  quizIntro:
-    'See how well you know the accounts: four answers per question, one is right. Start with the easy level.',
   quizSection: 'Section',
-  quizModeTitle: 'Questions',
-  quizMode: { mixed: 'Mixed', name: 'Number → name', number: 'Name → number' },
   quizSize: 'Number of questions',
   quizStart: 'Start',
   quizBest: (c, n) => `Best result: ${c} of ${n}`,
   quizTooFew: 'Not enough accounts in this section for a quiz.',
-  quizAskName: (n) => `What is account ${n} called?`,
-  quizAskNumber: (name) => `What is the number of “${name}”?`,
   quizProgress: (i, n) => `Question ${i} of ${n}`,
   quizNext: 'Next',
   quizShowResult: 'See result',
@@ -581,31 +514,15 @@ const en: Strings = {
   quizScore: (c, n) => `${c} of ${n}`,
   quizNewBest: 'New best!',
   quizPraise: ['Excellent!', 'Good job!', 'Not bad, keep practicing.', 'Try again.'],
-  quizMistakes: 'Review mistakes',
   quizNoMistakes: 'No mistakes!',
   quizYourAnswer: 'Your answer',
-  quizRightAnswer: 'Correct answer',
   quizAgain: 'Try again',
   quizRetryMistakes: 'Practice mistakes',
   quizSettings: 'Quiz settings',
   quizKeysHint: 'Keys: 1–4 to answer, Enter to continue',
-  quizStepWhat: 'What to learn',
-  quizStepHow: 'Question type',
-  quizStepLevel: 'Difficulty',
-  quizModeHint: {
-    mixed: 'Both kinds of questions',
-    name: 'See a number — pick the name',
-    number: 'See a name — pick the number',
-  },
-  quizLevel: {
-    easy: ['Easy', 'Wrong answers look nothing like the right one'],
-    normal: ['Normal', 'All answers come from the same section'],
-    hard: ['Hard', 'Similar accounts from one group — exam level'],
-  },
-  quizMinutes: (n) => `≈ ${n} min`,
   quizAskNameLead: 'What is this account called?',
   quizAskNumberLead: 'What is this account’s number?',
-  quizHintLabel: 'Hint: remove two wrong answers',
+  quizHintLabel: '50/50 hint',
   quizGroup: 'Part of group',
   quizOpenAccount: 'Open account',
   quizTime: 'Time',

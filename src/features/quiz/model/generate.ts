@@ -1,8 +1,7 @@
 import { rootOf, type Catalog, type Entry } from '@/entities/account'
-import type { QuizLevel } from '@/shared/config'
 import type { Language } from '@/shared/i18n'
 import { normalize } from '@/shared/lib'
-import type { Question, QuizConfig } from './types'
+import type { Question, QuizConfig, QuizLevel } from './types'
 
 export const OPTIONS_PER_QUESTION = 4
 
@@ -37,17 +36,19 @@ export function generateQuiz(
     : shuffle(pool, random)
         .slice(0, config.size)
         .map((entry) => {
-          const kind = config.mode === 'mixed' ? (random() < 0.5 ? 'name' : 'number') : config.mode
-          return { entry, kind: kind === 'number' && !hasUniqueName(entry) ? 'name' : kind } as const
+          const kind = random() < 0.5 && hasUniqueName(entry) ? 'number' : 'name'
+          return { entry, kind } as const
         })
 
-  return targets.map(({ entry, kind }) => ({
-    kind,
-    key: entry.account.key,
-    options: shuffle([entry, ...distractors(entry, pool, kind, config.level, nameOf, random)], random).map(
-      (e) => e.account.key,
-    ),
-  }))
+  return targets.map(({ entry, kind }) => {
+    const options = (level: QuizLevel) =>
+      shuffle([entry, ...distractors(entry, pool, kind, level, nameOf, random)], random).map((e) => e.account.key)
+    return {
+      kind,
+      key: entry.account.key,
+      options: { easy: options('easy'), normal: options('normal'), hard: options('hard') },
+    }
+  })
 }
 
 // Откуда брать неверные варианты (по порядку, пока не наберется три):

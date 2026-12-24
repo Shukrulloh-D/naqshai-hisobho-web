@@ -1,4 +1,4 @@
-import type { Question, QuizConfig } from './types'
+import { QUIZ_LEVELS, type Question, type QuizConfig, type QuizLevel } from './types'
 
 interface Progress {
   config: QuizConfig
@@ -61,9 +61,34 @@ export function countCorrect(questions: Question[], answers: string[]) {
   return questions.filter((q, i) => answers[i] === q.key).length
 }
 
+// Верных ответов подряд, после которых вопросы становятся сложнее.
+const STREAK_TO_LEVEL_UP = 3
+
+// Сложность следующего вопроса: начинаем с легкой, серия верных ответов ее повышает, ошибка понижает.
+// Ответ с подсказкой 50/50 в серию не идет.
+export function levelAfter(questions: Question[], answers: string[], hidden: Record<number, string[]>): QuizLevel {
+  let level = 0
+  let streak = 0
+  answers.forEach((answer, i) => {
+    if (answer !== questions[i]!.key) {
+      level = Math.max(level - 1, 0)
+      streak = 0
+    } else if (!hidden[i] && ++streak === STREAK_TO_LEVEL_UP) {
+      level = Math.min(level + 1, QUIZ_LEVELS.length - 1)
+      streak = 0
+    }
+  })
+  return QUIZ_LEVELS[level]!
+}
+
+// Варианты вопроса index на том уровне, до которого человек к нему дошел.
+export function optionsAt(questions: Question[], answers: string[], hidden: Record<number, string[]>, index: number) {
+  return questions[index]!.options[levelAfter(questions, answers.slice(0, index), hidden)]
+}
+
 // Два неверных варианта, которые убирает подсказка.
-export function pickHidden(question: Question, random: () => number = Math.random): string[] {
-  const wrong = question.options.filter((key) => key !== question.key)
+export function pickHidden(options: string[], right: string, random: () => number = Math.random): string[] {
+  const wrong = options.filter((key) => key !== right)
   wrong.splice(Math.floor(random() * wrong.length), 1)
   return wrong
 }
