@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { countCorrect, pickHidden, quizReducer, type QuizState } from './session'
+import { countCorrect, levelAfter, optionsAt, pickHidden, quizReducer, type QuizState } from './session'
 import type { Question } from './types'
 
-const config = { domain: 'credit', section: null, mode: 'mixed', level: 'easy', size: 10 } as const
+const config = { domain: 'credit', section: null, size: 10 } as const
+const abcd = ['a', 'b', 'c', 'd']
+const options = { easy: abcd, normal: abcd, hard: abcd }
 const questions: Question[] = [
-  { kind: 'name', key: 'a', options: ['a', 'b', 'c', 'd'] },
-  { kind: 'number', key: 'b', options: ['a', 'b', 'c', 'd'] },
+  { kind: 'name', key: 'a', options },
+  { kind: 'number', key: 'b', options },
 ]
 
 describe('quizReducer', () => {
@@ -40,9 +42,45 @@ describe('quizReducer', () => {
 describe('pickHidden', () => {
   it('убирает два неверных варианта, верный остается', () => {
     for (let i = 0; i < 20; i++) {
-      const hidden = pickHidden(questions[0]!)
+      const hidden = pickHidden(abcd, 'a')
       expect(hidden).toHaveLength(2)
       expect(hidden).not.toContain('a')
     }
+  })
+})
+
+describe('levelAfter', () => {
+  const many: Question[] = Array.from({ length: 12 }, () => ({
+    kind: 'name',
+    key: 'a',
+    options: { easy: ['easy'], normal: ['normal'], hard: ['hard'] },
+  }))
+  // + верно, - неверно, h верно с подсказкой
+  const parse = (log: string) => ({
+    answers: [...log].map((c) => (c === '-' ? 'x' : 'a')),
+    hidden: Object.fromEntries([...log].flatMap((c, i) => (c === 'h' ? [[i, ['b', 'c']]] : []))),
+  })
+
+  it.each([
+    ['', 'easy'],
+    ['++', 'easy'],
+    ['+++', 'normal'],
+    ['+++++', 'normal'],
+    ['++++++', 'hard'],
+    ['+++++++++', 'hard'],
+    ['++++++-', 'normal'],
+    ['++-+', 'easy'],
+    ['---', 'easy'],
+    ['++h', 'easy'],
+    ['++h+', 'normal'],
+  ])('%s → %s', (log, level) => {
+    const { answers, hidden } = parse(log)
+    expect(levelAfter(many, answers, hidden)).toBe(level)
+  })
+
+  it('ответ на текущий вопрос не меняет его варианты', () => {
+    const { answers, hidden } = parse('+++')
+    expect(optionsAt(many, answers, hidden, 2)).toEqual(['easy'])
+    expect(optionsAt(many, answers, hidden, 3)).toEqual(['normal'])
   })
 })

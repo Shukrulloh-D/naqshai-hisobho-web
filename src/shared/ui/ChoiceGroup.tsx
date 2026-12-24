@@ -1,6 +1,6 @@
 'use client'
 
-import { useId } from 'react'
+import { Chip, ChipRow } from './Chip'
 import styles from './ChoiceGroup.module.css'
 
 interface ChoiceGroupProps<T extends string> {
@@ -11,25 +11,18 @@ interface ChoiceGroupProps<T extends string> {
   onChange: (value: T) => void
 }
 
+// Одна настройка — одна строка; при крупном шрифте чипы переносятся.
 export function ChoiceGroup<T extends string>({ title, value, options, labelOf, onChange }: ChoiceGroupProps<T>) {
-  const name = useId()
   return (
-    <fieldset className={styles.group}>
-      <legend className={styles.title}>{title}</legend>
-      <div className={styles.card}>
+    <section>
+      <h2 className={styles.title}>{title}</h2>
+      <ChipRow label={title} wrap>
         {options.map((option) => (
-          <label key={option} className={styles.choice}>
-            <input
-              type="radio"
-              name={name}
-              value={option}
-              checked={option === value}
-              onChange={() => onChange(option)}
-            />
-            <span>{labelOf(option)}</span>
-          </label>
+          <Chip key={option} selected={option === value} onClick={() => onChange(option)}>
+            {labelOf(option)}
+          </Chip>
         ))}
-      </div>
-    </fieldset>
+      </ChipRow>
+    </section>
   )
 }

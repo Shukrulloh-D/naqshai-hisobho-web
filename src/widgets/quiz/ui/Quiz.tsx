@@ -6,6 +6,7 @@ import { useStrings } from '@/entities/preferences'
 import {
   countCorrect,
   generateQuiz,
+  optionsAt,
   pickHidden,
   quizReducer,
   quizRecords,
@@ -32,7 +33,7 @@ export function Quiz() {
         <QuizFlow catalog={catalog} />
       ) : (
         <>
-          <Toolbar title={strings.quizTitle} />
+          <Toolbar title={strings.quiz} />
           <CenteredMessage>
             {status === 'error' ? (
               <>
@@ -52,6 +53,7 @@ export function Quiz() {
 function QuizFlow({ catalog }: { catalog: Catalog }) {
   const { strings, language } = useStrings()
   const [state, dispatch] = useReducer(quizReducer, { step: 'setup' })
+  const options = state.step === 'play' ? optionsAt(state.questions, state.answers, state.hidden, state.index) : []
 
   function start(config: QuizConfig, only?: Question[]) {
     if (!only) quizRecords.rememberConfig(config)
@@ -90,7 +92,7 @@ function QuizFlow({ catalog }: { catalog: Catalog }) {
   return (
     <>
       <Toolbar
-        title={strings.quizTitle}
+        title={strings.quiz}
         action={
           state.step === 'play' && (
             <Button variant="text" onClick={quit}>
@@ -107,9 +109,10 @@ function QuizFlow({ catalog }: { catalog: Catalog }) {
             catalog={catalog}
             questions={state.questions}
             answers={state.answers}
+            options={options}
             index={state.index}
             hidden={state.hidden[state.index]}
-            onHint={() => dispatch({ type: 'hint', hide: pickHidden(state.questions[state.index]!) })}
+            onHint={() => dispatch({ type: 'hint', hide: pickHidden(options, state.questions[state.index]!.key) })}
             onAnswer={(key) => dispatch({ type: 'answer', key })}
             onNext={next}
           />

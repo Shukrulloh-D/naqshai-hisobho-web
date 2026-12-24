@@ -1,128 +1,21 @@
 .setup {
   display: flex;
   flex-direction: column;
-  gap: 1.75rem;
+  gap: 1.5rem;
 }
 
-.intro {
-  margin: 0;
-  color: var(--on-surface-variant);
-  line-height: 1.5;
-}
-
-.step h2 {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  margin: 0 0 0.75rem;
-  font-size: 1.0625rem;
+.setting h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
   font-weight: 600;
 }
 
-.stepNumber {
-  display: grid;
-  place-items: center;
-  width: 1.625rem;
-  height: 1.625rem;
-  border-radius: 50%;
-  background: var(--primary);
-  color: var(--on-primary);
-  font-size: 0.875rem;
-  font-weight: 700;
-}
-
-.stepBody {
-  display: flex;
-  flex-direction: column;
-  gap: 0.625rem;
-}
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
-  gap: 0.625rem;
-}
-
-.card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.875rem 1rem;
-  border: 2px solid var(--outline-variant);
-  border-radius: var(--radius-m);
-  background: var(--surface-container-low);
-  cursor: pointer;
-  transition: border-color 0.15s, background-color 0.15s;
-}
-
-.card:hover {
-  border-color: var(--outline);
-}
-
-.card:has(input:checked) {
-  border-color: var(--primary);
-  background: var(--primary-container);
-  color: var(--on-primary-container);
-}
-
-.card:has(input:focus-visible) {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-/* Сам кружок радиокнопки не нужен: выбранную карточку видно по рамке. */
-.card input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.card > strong {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.9375rem;
-}
-
-.card > span {
-  font-size: 0.875rem;
-  line-height: 1.4;
-  opacity: 0.85;
-}
-
-.card > em {
-  margin-top: 0.25rem;
-  font-size: 0.8125rem;
-  font-style: normal;
-  opacity: 0.7;
-}
-
-/* Сложность точками: ● ○ ○ / ● ● ○ / ● ● ● */
-.dots {
-  display: inline-flex;
-  gap: 0.1875rem;
-}
-
-.dots i {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0.25;
-}
-
-.dots i[data-on] {
-  opacity: 1;
-}
-
-.minutes {
-  margin-left: 0.25rem;
-  opacity: 0.65;
-  font-size: 0.75rem;
-}
-
 .start {
+  /* Кнопка всегда на экране, даже если разделы заняли несколько строк. */
+  position: sticky;
+  bottom: 0;
+  padding: 0.5rem 0 1rem;
+  background: var(--background);
   display: flex;
   flex-direction: column;
   gap: 0.5rem;

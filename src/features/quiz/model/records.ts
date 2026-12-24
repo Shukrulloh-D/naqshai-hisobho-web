@@ -1,8 +1,8 @@
 'use client'
 
-import { ACCOUNT_DOMAINS, oneOf, QUIZ_LEVELS, QUIZ_MODES } from '@/shared/config'
+import { ACCOUNT_DOMAINS, oneOf } from '@/shared/config'
 import { createStore, useStore } from '@/shared/lib/react'
-import { QUIZ_SIZES, type QuizConfig } from './types'
+import type { QuizConfig } from './types'
 
 export interface QuizResult {
   correct: number
@@ -33,16 +33,12 @@ function parse(json: string | null): QuizRecords {
   const validLast =
     last &&
     oneOf(ACCOUNT_DOMAINS, last.domain) &&
-    oneOf(QUIZ_MODES, last.mode) &&
     Number.isInteger(last.size) &&
     last.size > 0 &&
-    last.size <= QUIZ_SIZES.at(-1)! &&
     (last.section === null || typeof last.section === 'string')
-  // level появился позже: у старых сохранений его нет.
-  const level = oneOf(QUIZ_LEVELS, last?.level) ? last.level : 'normal'
   return {
     best: typeof data.best === 'object' && data.best ? data.best : {},
-    last: validLast ? { ...last, level } : null,
+    last: validLast ? { domain: last.domain, section: last.section, size: last.size } : null,
   }
 }
 
@@ -54,8 +50,8 @@ function save() {
   }
 }
 
-export function configKey({ domain, section, mode, level, size }: QuizConfig) {
-  return `${domain}|${section ?? '*'}|${mode}|${level}|${size}`
+export function configKey({ domain, section, size }: QuizConfig) {
+  return `${domain}|${section ?? '*'}|${size}`
 }
 
 const ratio = (r: QuizResult) => r.correct / r.total

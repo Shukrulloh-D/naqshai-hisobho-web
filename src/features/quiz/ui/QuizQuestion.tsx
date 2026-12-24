@@ -14,6 +14,8 @@ interface QuizQuestionProps {
   catalog: Catalog
   questions: Question[]
   answers: string[]
+  // Варианты текущего вопроса.
+  options: string[]
   index: number
   hidden: string[] | undefined
   onHint: () => void
@@ -21,16 +23,14 @@ interface QuizQuestionProps {
   onNext: () => void
 }
 
-export function QuizQuestion({ catalog, questions, answers, index, hidden, onHint, onAnswer, onNext }: QuizQuestionProps) {
+export function QuizQuestion({ catalog, questions, answers, options, index, hidden, onHint, onAnswer, onNext }: QuizQuestionProps) {
   const { strings, language } = useStrings()
   const { label } = useQuestionText(catalog)
   const question = questions[index]!
   const answer = answers[index]
   const answered = answer !== undefined
-  const isRight = answer === question.key
   const isLast = index === questions.length - 1
   const correct = answers.filter((a, i) => a === questions[i]!.key).length
-  const options = question.options.filter((key) => !hidden?.includes(key))
   const { account, parent } = catalog.find(question.key)!
   const feedbackRef = useRef<HTMLDivElement>(null)
 
@@ -43,7 +43,7 @@ export function QuizQuestion({ catalog, questions, answers, index, hidden, onHin
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (event.ctrlKey || event.metaKey || event.altKey) return
-      const option = question.options[Number(event.key) - 1]
+      const option = options[Number(event.key) - 1]
       if (!answered && option && !hidden?.includes(option)) onAnswer(option)
       else if (answered && (event.key === 'Enter' || event.key === ' ')) {
         event.preventDefault()
@@ -52,7 +52,7 @@ export function QuizQuestion({ catalog, questions, answers, index, hidden, onHin
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [question, answered, hidden, onAnswer, onNext])
+  }, [options, answered, hidden, onAnswer, onNext])
 
   return (
     <div className={styles.question}>
@@ -88,7 +88,7 @@ export function QuizQuestion({ catalog, questions, answers, index, hidden, onHin
       </div>
 
       <ol className={styles.options}>
-        {question.options.map((key, i) => {
+        {options.map((key, i) => {
           const removed = hidden?.includes(key)
           const state = !answered ? undefined : key === question.key ? 'correct' : key === answer ? 'wrong' : 'dim'
           return (
@@ -102,8 +102,8 @@ export function QuizQuestion({ catalog, questions, answers, index, hidden, onHin
               >
                 <span className={styles.key}>{i + 1}</span>
                 <span className={styles.label}>{label(question.kind, key)}</span>
-                {state === 'correct' && <Icon name="check" />}
-                {state === 'wrong' && <Icon name="clear" />}
+                {state === 'correct' && <Icon name="check" role="img" aria-hidden={false} aria-label={strings.quizCorrect} />}
+                {state === 'wrong' && <Icon name="clear" role="img" aria-hidden={false} aria-label={strings.quizWrong} />}
               </button>
             </li>
           )
@@ -111,22 +111,14 @@ export function QuizQuestion({ catalog, questions, answers, index, hidden, onHin
       </ol>
 
       {!answered && (
-        <Button variant="text" className={styles.hint} disabled={options.length < 4} onClick={onHint}>
-          50/50 · {strings.quizHintLabel}
+        <Button variant="text" className={styles.hint} disabled={!!hidden} onClick={onHint}>
+          {strings.quizHintLabel}
         </Button>
       )}
 
       {answered && (
-        <div ref={feedbackRef} className={styles.feedback} data-right={isRight || undefined} role="status">
-          <p className={styles.verdict}>
-            <Icon name={isRight ? 'check' : 'clear'} />
-            {isRight ? strings.quizCorrect : strings.quizWrong}
-          </p>
-          {/* Сразу объясняем ответ: так тест учит, а не только проверяет. */}
-          <p className={styles.explain}>
-            {!isRight && <span className={styles.explainLabel}>{strings.quizRightAnswer}: </span>}
-            <b>{account.number}</b> — {account.name[language]}
-          </p>
+        <div ref={feedbackRef} className={styles.feedback}>
+          {/* Верный ответ уже отмечен выше, здесь — только то, чего на экране нет. */}
           {parent && (
             <p className={styles.group}>
               {strings.quizGroup}: {parent.account.number} · {parent.account.name[language]}
