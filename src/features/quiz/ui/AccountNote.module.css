@@ -1,0 +1,23 @@
+.note {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 0.875rem 1rem;
+  border-radius: var(--radius-m);
+  background: var(--surface-container);
+}
+
+.note p {
+  margin: 0;
+}
+
+.text {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+
+.muted {
+  color: var(--on-surface-variant);
+  font-size: 0.8125rem;
+}

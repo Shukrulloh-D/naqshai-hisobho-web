@@ -58,8 +58,9 @@ export interface Strings {
   quiz: string
   quizSection: string
   quizSize: string
-  quizCustomSize: string
-  quizSizeRange: (max: number) => string
+  quizSource: string
+  quizMistakes: string
+  quizStreak: (n: number) => string
   quizStart: string
   quizBest: (correct: number, total: number) => string
   quizTooFew: string
@@ -82,7 +83,6 @@ export interface Strings {
   quizAskNumberLead: string
   quizHintLabel: string
   quizGroup: string
-  quizOpenAccount: string
   quizTime: string
   quizHintsUsed: (n: number) => string
   quizReview: string
@@ -201,8 +201,9 @@ const tj: Strings = {
   quiz: 'Тест',
   quizSection: 'Бахш',
   quizSize: 'Шумораи саволҳо',
-  quizCustomSize: 'Шумораи дигар',
-  quizSizeRange: (max) => `Аз 1 то ${max}`,
+  quizSource: 'Кадом ҳисобҳо',
+  quizMistakes: 'Хатоҳо',
+  quizStreak: (n) => `${n} пайдарпай`,
   quizStart: 'Оғоз',
   quizBest: (c, n) => `Беҳтарин натиҷа: ${c} аз ${n}`,
   quizTooFew: 'Дар ин бахш барои тест ҳисобҳо кам аст.',
@@ -225,7 +226,6 @@ const tj: Strings = {
   quizAskNumberLead: 'Рақами ин ҳисоб кадом аст?',
   quizHintLabel: 'Ёрӣ 50/50',
   quizGroup: 'Дохили гурӯҳи',
-  quizOpenAccount: 'Кушодани ҳисоб',
   quizTime: 'Вақт',
   quizHintsUsed: (n) => `Ёриҳо: ${n}`,
   quizReview: 'Таҳлили саволҳо',
@@ -355,8 +355,9 @@ const ru: Strings = {
   quiz: 'Тест',
   quizSection: 'Раздел',
   quizSize: 'Количество вопросов',
-  quizCustomSize: 'Своё число',
-  quizSizeRange: (max) => `От 1 до ${max}`,
+  quizSource: 'Какие счета',
+  quizMistakes: 'Ошибки',
+  quizStreak: (n) => `${n} подряд`,
   quizStart: 'Начать',
   quizBest: (c, n) => `Лучший результат: ${c} из ${n}`,
   quizTooFew: 'В этом разделе слишком мало счетов для теста.',
@@ -379,7 +380,6 @@ const ru: Strings = {
   quizAskNumberLead: 'Какой номер у этого счёта?',
   quizHintLabel: 'Подсказка 50/50',
   quizGroup: 'Входит в группу',
-  quizOpenAccount: 'Открыть счёт',
   quizTime: 'Время',
   quizHintsUsed: (n) => `Подсказок: ${n}`,
   quizReview: 'Разбор вопросов',
@@ -508,8 +508,9 @@ const en: Strings = {
   quiz: 'Quiz',
   quizSection: 'Section',
   quizSize: 'Number of questions',
-  quizCustomSize: 'Custom',
-  quizSizeRange: (max) => `From 1 to ${max}`,
+  quizSource: 'Which accounts',
+  quizMistakes: 'Mistakes',
+  quizStreak: (n) => `${n} in a row`,
   quizStart: 'Start',
   quizBest: (c, n) => `Best result: ${c} of ${n}`,
   quizTooFew: 'Not enough accounts in this section for a quiz.',
@@ -532,7 +533,6 @@ const en: Strings = {
   quizAskNumberLead: 'What is this account’s number?',
   quizHintLabel: '50/50 hint',
   quizGroup: 'Part of group',
-  quizOpenAccount: 'Open account',
   quizTime: 'Time',
   quizHintsUsed: (n) => `Hints: ${n}`,
   quizReview: 'Question review',

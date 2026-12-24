@@ -6,14 +6,14 @@
   height: 2.5rem;
   border: none;
   border-radius: 50%;
-  background: transparent;
+  background: var(--surface-container);
   color: var(--on-surface-variant);
   cursor: pointer;
   transition: background-color 0.15s;
 }
 
 .button:hover {
-  background: var(--state-hover);
+  background: var(--surface-container-high);
 }
 
 .button svg {

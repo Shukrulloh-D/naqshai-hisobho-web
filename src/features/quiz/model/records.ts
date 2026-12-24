@@ -13,11 +13,13 @@ interface QuizRecords {
   // Лучший результат для каждого набора настроек.
   best: Record<string, QuizResult>
   // Последние настройки — чтобы не выбирать их заново.
-  last: QuizConfig | null
+  last: Pick<QuizConfig, 'domain' | 'section' | 'size'> | null
+  // Счета, где человек ошибся; верный ответ без подсказки убирает счет отсюда.
+  mistakes: string[]
 }
 
 const STORAGE_KEY = 'naqshai-hisobho:quiz'
-const store = createStore<QuizRecords>({ best: {}, last: null })
+const store = createStore<QuizRecords>({ best: {}, last: null, mistakes: [] })
 
 if (typeof window !== 'undefined') {
   try {
@@ -39,6 +41,7 @@ function parse(json: string | null): QuizRecords {
   return {
     best: typeof data.best === 'object' && data.best ? data.best : {},
     last: validLast ? { domain: last.domain, section: last.section, size: last.size } : null,
+    mistakes: Array.isArray(data.mistakes) ? data.mistakes.filter((key: unknown) => typeof key === 'string') : [],
   }
 }
 
@@ -50,8 +53,13 @@ function save() {
   }
 }
 
-export function configKey({ domain, section, size }: QuizConfig) {
+export function configKey({ domain, section, size }: Pick<QuizConfig, 'domain' | 'section' | 'size'>) {
   return `${domain}|${section ?? '*'}|${size}`
+}
+
+export function mistakesAfter(mistakes: string[], key: string, right: boolean, hinted: boolean): string[] {
+  if (!right) return mistakes.includes(key) ? mistakes : [...mistakes, key]
+  return hinted ? mistakes : mistakes.filter((k) => k !== key)
 }
 
 const ratio = (r: QuizResult) => r.correct / r.total
@@ -61,8 +69,12 @@ export function useQuizRecords() {
 }
 
 export const quizRecords = {
-  rememberConfig(config: QuizConfig) {
-    store.set((r) => ({ ...r, last: config }))
+  rememberConfig({ domain, section, size }: QuizConfig) {
+    store.set((r) => ({ ...r, last: { domain, section, size } }))
+    save()
+  },
+  recordAnswer(key: string, right: boolean, hinted: boolean) {
+    store.set((r) => ({ ...r, mistakes: mistakesAfter(r.mistakes, key, right, hinted) }))
     save()
   },
   // true — побит прошлый рекорд; первый результат рекордом не считается.

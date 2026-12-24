@@ -1,5 +1,5 @@
 export { generateQuiz } from './model/generate'
-export { quizRecords } from './model/records'
+export { quizRecords, useQuizRecords } from './model/records'
 export { countCorrect, optionsAt, pickHidden, quizReducer } from './model/session'
 export type { Question, QuizConfig } from './model/types'
 export { QuizQuestion } from './ui/QuizQuestion'

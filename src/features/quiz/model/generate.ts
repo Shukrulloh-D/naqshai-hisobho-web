@@ -1,7 +1,7 @@
 import { rootOf, type Catalog, type Entry } from '@/entities/account'
 import type { Language } from '@/shared/i18n'
 import { normalize } from '@/shared/lib'
-import { MAX_QUIZ_SIZE, type Question, type QuizConfig, type QuizLevel } from './types'
+import { MAX_QUIZ_SIZE, QUIZ_SIZES, type Question, type QuizConfig, type QuizLevel } from './types'
 
 export const OPTIONS_PER_QUESTION = 4
 
@@ -15,21 +15,25 @@ export function quizPool(catalog: Catalog, { domain, section }: Pick<QuizConfig,
     .filter((e) => !section || rootOf(e).account.key === section)
 }
 
-export const maxQuizSize = (poolSize: number) => Math.min(poolSize, MAX_QUIZ_SIZE)
+// Сколько вопросов предложить. Последнее число — все счета, если их не больше MAX_QUIZ_SIZE.
+export function quizSizes(count: number): number[] {
+  const sizes = QUIZ_SIZES.filter((s) => s < count)
+  return count <= MAX_QUIZ_SIZE ? [...sizes, count] : sizes
+}
 
-// Число вопросов, которое ввел пользователь; null — пусто или вне границ.
-export function parseQuizSize(text: string, poolSize: number): number | null {
-  if (!/^\d+$/.test(text)) return null
-  const size = Number(text)
-  return size >= 1 && size <= maxQuizSize(poolSize) ? size : null
+interface GenerateOptions {
+  // Спрашивать только об этих счетах (ошибки, избранное); варианты ответа — из всего раздела.
+  keys?: readonly string[]
+  // Повторить именно эти вопросы.
+  only?: Question[]
+  random?: Random
 }
 
 export function generateQuiz(
   catalog: Catalog,
   config: QuizConfig,
   language: Language,
-  random: Random = Math.random,
-  only?: Question[],
+  { keys, only, random = Math.random }: GenerateOptions = {},
 ): Question[] {
   const pool = quizPool(catalog, config, language)
   if (pool.length < OPTIONS_PER_QUESTION) return []
@@ -42,7 +46,7 @@ export function generateQuiz(
 
   const targets = only
     ? only.map((q) => ({ entry: catalog.find(q.key)!, kind: q.kind }))
-    : shuffle(pool, random)
+    : shuffle(keys ? pool.filter((e) => keys.includes(e.account.key)) : pool, random)
         .slice(0, config.size)
         .map((entry) => {
           const kind = random() < 0.5 && hasUniqueName(entry) ? 'number' : 'name'

@@ -1,12 +1,12 @@
 'use client'
 
-import Link from 'next/link'
 import type { CSSProperties } from 'react'
-import { accountHref, type Catalog } from '@/entities/account'
+import type { Catalog } from '@/entities/account'
 import { useStrings } from '@/entities/preferences'
 import { Button, Icon } from '@/shared/ui'
 import { countCorrect } from '../model/session'
 import type { Question } from '../model/types'
+import { AccountNote } from './AccountNote'
 import { useQuestionText } from './question-text'
 import styles from './QuizResult.module.css'
 
@@ -77,14 +77,21 @@ export function QuizResult(props: QuizResultProps) {
             .map((q, i) => ({ q, i, right: answers[i] === q.key }))
             .sort((a, b) => Number(a.right) - Number(b.right))
             .map(({ q, i, right }) => {
-              const { domain, number, name } = catalog.find(q.key)!.account
+              const entry = catalog.find(q.key)!
+              const { number, name } = entry.account
               return (
                 <li key={q.key} data-right={right || undefined}>
                   <Icon name={right ? 'check' : 'clear'} className={styles.mark} />
                   <div>
-                    <Link href={accountHref(domain, number)} className={styles.account}>
-                      <b>{number}</b> — {name[language]}
-                    </Link>
+                    <details className={styles.account}>
+                      <summary>
+                        <span>
+                          <b>{number}</b> — {name[language]}
+                        </span>
+                        <Icon name="chevronRight" size={20} />
+                      </summary>
+                      <AccountNote entry={entry} />
+                    </details>
                     {!right && (
                       <p className={styles.yours}>
                         {strings.quizYourAnswer}: <s>{label(q.kind, answers[i]!)}</s>

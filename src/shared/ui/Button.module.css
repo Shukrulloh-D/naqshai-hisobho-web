@@ -36,12 +36,12 @@
 }
 
 .text {
-  padding-inline: 0.75rem;
-  background: none;
+  padding-inline: 1rem;
+  background: var(--primary-soft);
   color: var(--primary);
 }
 
 .text:hover {
-  background: var(--state-hover);
+  background: var(--primary-soft-hover);
   filter: none;
 }

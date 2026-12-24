@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { Catalog, type AccountRecord } from '@/entities/account'
-import { generateQuiz, parseQuizSize, quizPool } from './generate'
+import { generateQuiz, quizPool, quizSizes } from './generate'
 import { QUIZ_LEVELS } from './types'
 
 const acc = (number: string, ru: string, domain = 'credit'): AccountRecord => ({
@@ -26,18 +26,18 @@ function seeded(seed: number) {
   return () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
 }
 
-const config = { domain: 'credit', section: null, size: 5 } as const
+const config = { domain: 'credit', section: null, source: 'all', size: 5 } as const
 
 describe('generateQuiz', () => {
   it('создает нужное число вопросов без повторов', () => {
-    const quiz = generateQuiz(catalog, config, 'ru', seeded(1))
+    const quiz = generateQuiz(catalog, config, 'ru', { random: seeded(1) })
     expect(quiz).toHaveLength(5)
     expect(new Set(quiz.map((q) => q.key)).size).toBe(5)
   })
 
   it('в каждом вопросе 4 разных варианта, один из них верный', () => {
     for (let seed = 1; seed < 30; seed++) {
-      for (const q of generateQuiz(catalog, config, 'ru', seeded(seed))) {
+      for (const q of generateQuiz(catalog, config, 'ru', { random: seeded(seed) })) {
         for (const level of QUIZ_LEVELS) {
           const options = q.options[level]
           expect(options).toHaveLength(4)
@@ -50,7 +50,7 @@ describe('generateQuiz', () => {
 
   it('варианты-названия не повторяются по тексту', () => {
     for (let seed = 1; seed < 30; seed++) {
-      for (const q of generateQuiz(catalog, config, 'ru', seeded(seed)).filter((q) => q.kind === 'name')) {
+      for (const q of generateQuiz(catalog, config, 'ru', { random: seeded(seed) }).filter((q) => q.kind === 'name')) {
         for (const level of QUIZ_LEVELS) {
           const names = q.options[level].map((k) => catalog.find(k)!.account.name.ru)
           expect(new Set(names).size).toBe(4)
@@ -61,7 +61,7 @@ describe('generateQuiz', () => {
 
   it('по неуникальному названию не спрашивает номер', () => {
     for (let seed = 1; seed < 30; seed++) {
-      const quiz = generateQuiz(catalog, { ...config, size: 9 }, 'ru', seeded(seed))
+      const quiz = generateQuiz(catalog, { ...config, size: 9 }, 'ru', { random: seeded(seed) })
       for (const q of quiz.filter((q) => q.key === 'credit:10107' || q.key === 'credit:10201')) {
         expect(q.kind).toBe('name')
       }
@@ -74,8 +74,8 @@ describe('generateQuiz', () => {
   })
 
   it('повтор ошибок спрашивает те же счета тем же способом', () => {
-    const quiz = generateQuiz(catalog, config, 'ru', seeded(3))
-    const retry = generateQuiz(catalog, config, 'ru', seeded(4), quiz.slice(0, 2))
+    const quiz = generateQuiz(catalog, config, 'ru', { random: seeded(3) })
+    const retry = generateQuiz(catalog, config, 'ru', { random: seeded(4), only: quiz.slice(0, 2) })
     expect(retry.map((q) => [q.key, q.kind])).toEqual(quiz.slice(0, 2).map((q) => [q.key, q.kind]))
   })
 })
@@ -83,7 +83,7 @@ describe('generateQuiz', () => {
 describe('уровни сложности', () => {
   it('легкий: неверные варианты из другого раздела, если они есть', () => {
     for (let seed = 1; seed < 20; seed++) {
-      for (const q of generateQuiz(catalog, config, 'ru', seeded(seed))) {
+      for (const q of generateQuiz(catalog, config, 'ru', { random: seeded(seed) })) {
         const otherRoot = q.options.easy.filter((k) => k !== q.key && k[7] !== q.key[7])
         // В другом разделе (2xxxx или 1xxxx) счетов хватает хотя бы на один вариант.
         expect(otherRoot.length).toBeGreaterThan(0)
@@ -92,35 +92,45 @@ describe('уровни сложности', () => {
   })
 
   it('сложный: для 10101 первыми идут счета той же группы', () => {
-    const [q] = generateQuiz(catalog, config, 'ru', seeded(3), [
-      { kind: 'name', key: 'credit:10101', options: { easy: [], normal: [], hard: [] } },
-    ])
+    const [q] = generateQuiz(catalog, config, 'ru', {
+      random: seeded(3),
+      only: [{ kind: 'name', key: 'credit:10101', options: { easy: [], normal: [], hard: [] } }],
+    })
     expect(q!.options.hard).toEqual(expect.arrayContaining(['credit:10105', 'credit:10107']))
     expect(q!.options.hard.every((k) => k[7] === '1')).toBe(true)
   })
 })
 
-describe('свое количество вопросов', () => {
+describe('количество вопросов', () => {
   it.each([
-    ['1', 1],
-    ['7', 7],
-    ['100', 100],
-    ['', null],
-    ['0', null],
-    ['101', null],
-    ['-5', null],
-    ['1.5', null],
-    ['abc', null],
-  ])('%s → %s', (text, size) => {
-    expect(parseQuizSize(text, 858)).toBe(size)
+    [1, [1]],
+    [7, [7]],
+    [10, [10]],
+    [25, [10, 20, 25]],
+    [50, [10, 20, 30, 50]],
+    [100, [10, 20, 30, 50, 100]],
+    [101, [10, 20, 30, 50]],
+    [2647, [10, 20, 30, 50]],
+  ])('%i счетов → %j', (count, sizes) => {
+    expect(quizSizes(count)).toEqual(sizes)
+  })
+})
+
+describe('ошибки и избранное', () => {
+  const keys = ['credit:10101', 'credit:20100', 'budget:10101']
+
+  it('спрашивает только о своих счетах, варианты берет из всего раздела', () => {
+    const quiz = generateQuiz(catalog, config, 'ru', { keys, random: seeded(2) })
+    expect(quiz.map((q) => q.key).sort()).toEqual(['credit:10101', 'credit:20100'])
+    for (const q of quiz) for (const level of QUIZ_LEVELS) expect(new Set(q.options[level]).size).toBe(4)
   })
 
-  it('не больше, чем счетов в разделе', () => {
-    expect(parseQuizSize('25', 25)).toBe(25)
-    expect(parseQuizSize('26', 25)).toBeNull()
+  it('счета из другого раздела и плана не попадают', () => {
+    const quiz = generateQuiz(catalog, { ...config, section: 'credit:10000' }, 'ru', { keys })
+    expect(quiz.map((q) => q.key)).toEqual(['credit:10101'])
   })
 
-  it('тест из одного вопроса', () => {
-    expect(generateQuiz(catalog, { ...config, size: 1 }, 'ru', seeded(1))).toHaveLength(1)
+  it('нечего спрашивать — пустой тест', () => {
+    expect(generateQuiz(catalog, config, 'ru', { keys: [] })).toEqual([])
   })
 })

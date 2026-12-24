@@ -61,6 +61,12 @@ export function countCorrect(questions: Question[], answers: string[]) {
   return questions.filter((q, i) => answers[i] === q.key).length
 }
 
+// Сколько последних ответов подряд верные.
+export function streakOf(questions: Question[], answers: string[]) {
+  const lastMistake = answers.findLastIndex((answer, i) => answer !== questions[i]!.key)
+  return answers.length - 1 - lastMistake
+}
+
 // Верных ответов подряд, после которых вопросы становятся сложнее.
 const STREAK_TO_LEVEL_UP = 3
 

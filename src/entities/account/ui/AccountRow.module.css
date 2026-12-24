@@ -69,3 +69,8 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+
+/* Звездочка в каждой строке: фон у сотен кнопок подряд мешал бы читать список. */
+.row button:not(:hover) {
+  background: none;
+}
