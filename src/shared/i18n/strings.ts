@@ -58,6 +58,8 @@ export interface Strings {
   quiz: string
   quizSection: string
   quizSize: string
+  quizCustomSize: string
+  quizSizeRange: (max: number) => string
   quizStart: string
   quizBest: (correct: number, total: number) => string
   quizTooFew: string
@@ -199,6 +201,8 @@ const tj: Strings = {
   quiz: 'Тест',
   quizSection: 'Бахш',
   quizSize: 'Шумораи саволҳо',
+  quizCustomSize: 'Шумораи дигар',
+  quizSizeRange: (max) => `Аз 1 то ${max}`,
   quizStart: 'Оғоз',
   quizBest: (c, n) => `Беҳтарин натиҷа: ${c} аз ${n}`,
   quizTooFew: 'Дар ин бахш барои тест ҳисобҳо кам аст.',
@@ -351,6 +355,8 @@ const ru: Strings = {
   quiz: 'Тест',
   quizSection: 'Раздел',
   quizSize: 'Количество вопросов',
+  quizCustomSize: 'Своё число',
+  quizSizeRange: (max) => `От 1 до ${max}`,
   quizStart: 'Начать',
   quizBest: (c, n) => `Лучший результат: ${c} из ${n}`,
   quizTooFew: 'В этом разделе слишком мало счетов для теста.',
@@ -502,6 +508,8 @@ const en: Strings = {
   quiz: 'Quiz',
   quizSection: 'Section',
   quizSize: 'Number of questions',
+  quizCustomSize: 'Custom',
+  quizSizeRange: (max) => `From 1 to ${max}`,
   quizStart: 'Start',
   quizBest: (c, n) => `Best result: ${c} of ${n}`,
   quizTooFew: 'Not enough accounts in this section for a quiz.',
