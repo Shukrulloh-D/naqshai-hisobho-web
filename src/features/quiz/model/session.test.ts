@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { countCorrect, levelAfter, optionsAt, pickHidden, quizReducer, type QuizState } from './session'
+import { countCorrect, levelAfter, optionsAt, pickHidden, quizReducer, streakOf, type QuizState } from './session'
 import type { Question } from './types'
 
-const config = { domain: 'credit', section: null, size: 10 } as const
+const config = { domain: 'credit', section: null, source: 'all', size: 10 } as const
 const abcd = ['a', 'b', 'c', 'd']
 const options = { easy: abcd, normal: abcd, hard: abcd }
 const questions: Question[] = [
@@ -82,5 +82,18 @@ describe('levelAfter', () => {
     const { answers, hidden } = parse('+++')
     expect(optionsAt(many, answers, hidden, 2)).toEqual(['easy'])
     expect(optionsAt(many, answers, hidden, 3)).toEqual(['normal'])
+  })
+})
+
+describe('streakOf', () => {
+  const five: Question[] = Array.from({ length: 5 }, () => ({ kind: 'name', key: 'a', options }))
+  it.each([
+    ['', 0],
+    ['a', 1],
+    ['aaa', 3],
+    ['aab', 0],
+    ['abaa', 2],
+  ])('ответы «%s» → %i', (answers, streak) => {
+    expect(streakOf(five, [...answers])).toBe(streak)
   })
 })

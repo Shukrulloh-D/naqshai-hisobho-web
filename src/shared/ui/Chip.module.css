@@ -19,7 +19,7 @@
   padding: 0.25rem 0.875rem;
   border: 1px solid var(--outline-variant);
   border-radius: 0.5rem;
-  background: transparent;
+  background: var(--surface-container);
   color: var(--on-surface-variant);
   font: inherit;
   font-size: 0.875rem;
@@ -29,7 +29,7 @@
 }
 
 .chip:hover {
-  background: var(--state-hover);
+  background: var(--surface-container-high);
 }
 
 .selected {
