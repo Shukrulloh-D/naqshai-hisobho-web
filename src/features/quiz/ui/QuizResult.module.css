@@ -43,6 +43,11 @@
   font-weight: 700;
 }
 
+.grade {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
 .praise {
   font-size: 1.0625rem;
 }

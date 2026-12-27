@@ -1,14 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import { mistakesAfter } from './records'
+import { configKey, parseMemory } from './records'
 
-describe('mistakesAfter', () => {
-  it('ошибка запоминается один раз', () => {
-    expect(mistakesAfter([], 'a', false, false)).toEqual(['a'])
-    expect(mistakesAfter(['a'], 'a', false, false)).toEqual(['a'])
+describe('parseMemory', () => {
+  it('переносит старый список ошибок', () => {
+    expect(parseMemory({ mistakes: ['a', 5] })).toEqual({ a: { step: 0, due: 0 } })
   })
 
-  it('верный ответ убирает счет, с подсказкой — нет', () => {
-    expect(mistakesAfter(['a', 'b'], 'a', true, false)).toEqual(['b'])
-    expect(mistakesAfter(['a', 'b'], 'a', true, true)).toEqual(['a', 'b'])
+  it('отбрасывает испорченные записи', () => {
+    expect(parseMemory({ memory: { a: { step: 1, due: 9 }, b: null, c: { step: 'x' } } })).toEqual({ a: { step: 1, due: 9 } })
+    expect(parseMemory({})).toEqual({})
   })
+})
+
+it('у экзамена свои рекорды, ключ тренировки прежний', () => {
+  const config = { domain: 'credit', section: null, size: 10 } as const
+  expect(configKey({ ...config, mode: 'train' })).toBe('credit|*|10')
+  expect(configKey({ ...config, mode: 'exam' })).toBe('exam|credit|*|10')
 })

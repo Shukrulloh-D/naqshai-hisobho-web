@@ -2,7 +2,8 @@
 
 import { ACCOUNT_DOMAINS, oneOf } from '@/shared/config'
 import { createStore, useStore } from '@/shared/lib/react'
-import type { QuizConfig } from './types'
+import { dayNumber, memoryAfter, type MemoryMap } from './memory'
+import { QUIZ_MODES, type QuizConfig } from './types'
 
 export interface QuizResult {
   correct: number
@@ -13,13 +14,13 @@ interface QuizRecords {
   // Лучший результат для каждого набора настроек.
   best: Record<string, QuizResult>
   // Последние настройки — чтобы не выбирать их заново.
-  last: Pick<QuizConfig, 'domain' | 'section' | 'size'> | null
-  // Счета, где человек ошибся; верный ответ без подсказки убирает счет отсюда.
-  mistakes: string[]
+  last: Omit<QuizConfig, 'source'> | null
+  // Что человек помнит о каждом счете.
+  memory: MemoryMap
 }
 
 const STORAGE_KEY = 'naqshai-hisobho:quiz'
-const store = createStore<QuizRecords>({ best: {}, last: null, mistakes: [] })
+const store = createStore<QuizRecords>({ best: {}, last: null, memory: {} })
 
 if (typeof window !== 'undefined') {
   try {
@@ -40,9 +41,29 @@ function parse(json: string | null): QuizRecords {
     (last.section === null || typeof last.section === 'string')
   return {
     best: typeof data.best === 'object' && data.best ? data.best : {},
-    last: validLast ? { domain: last.domain, section: last.section, size: last.size } : null,
-    mistakes: Array.isArray(data.mistakes) ? data.mistakes.filter((key: unknown) => typeof key === 'string') : [],
+    last: validLast
+      ? {
+          mode: oneOf(QUIZ_MODES, last.mode) ? last.mode : 'train',
+          timed: last.timed === true,
+          domain: last.domain,
+          section: last.section,
+          size: last.size,
+        }
+      : null,
+    memory: parseMemory(data),
   }
+}
+
+// Раньше хранился только список ошибок (mistakes) — переносим его.
+export function parseMemory(data: { memory?: unknown; mistakes?: unknown }): MemoryMap {
+  const memory: MemoryMap = {}
+  if (Array.isArray(data.mistakes)) {
+    for (const key of data.mistakes) if (typeof key === 'string') memory[key] = { step: 0, due: 0 }
+  }
+  for (const [key, value] of Object.entries(data.memory ?? {})) {
+    if (Number.isInteger(value?.step) && Number.isInteger(value?.due)) memory[key] = { step: value.step, due: value.due }
+  }
+  return memory
 }
 
 function save() {
@@ -53,13 +74,8 @@ function save() {
   }
 }
 
-export function configKey({ domain, section, size }: Pick<QuizConfig, 'domain' | 'section' | 'size'>) {
-  return `${domain}|${section ?? '*'}|${size}`
-}
-
-export function mistakesAfter(mistakes: string[], key: string, right: boolean, hinted: boolean): string[] {
-  if (!right) return mistakes.includes(key) ? mistakes : [...mistakes, key]
-  return hinted ? mistakes : mistakes.filter((k) => k !== key)
+export function configKey({ mode, domain, section, size }: Pick<QuizConfig, 'mode' | 'domain' | 'section' | 'size'>) {
+  return `${mode === 'exam' ? 'exam|' : ''}${domain}|${section ?? '*'}|${size}`
 }
 
 const ratio = (r: QuizResult) => r.correct / r.total
@@ -69,12 +85,15 @@ export function useQuizRecords() {
 }
 
 export const quizRecords = {
-  rememberConfig({ domain, section, size }: QuizConfig) {
-    store.set((r) => ({ ...r, last: { domain, section, size } }))
+  rememberConfig({ mode, timed, domain, section, size }: QuizConfig) {
+    store.set((r) => ({ ...r, last: { mode, timed, domain, section, size } }))
     save()
   },
   recordAnswer(key: string, right: boolean, hinted: boolean) {
-    store.set((r) => ({ ...r, mistakes: mistakesAfter(r.mistakes, key, right, hinted) }))
+    store.set((r) => {
+      const next = memoryAfter(r.memory[key], right, hinted, dayNumber())
+      return next ? { ...r, memory: { ...r.memory, [key]: next } } : r
+    })
     save()
   },
   // true — побит прошлый рекорд; первый результат рекордом не считается.

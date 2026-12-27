@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { countCorrect, levelAfter, optionsAt, pickHidden, quizReducer, streakOf, type QuizState } from './session'
+import { countCorrect, examMinutes, gradeOf, levelAfter, optionsAt, pickHidden, quizReducer, scoredIndexes, streakOf, UNKNOWN, type QuizState } from './session'
 import type { Question } from './types'
 
-const config = { domain: 'credit', section: null, source: 'all', size: 10 } as const
+const config = { domain: 'credit', mode: 'train', timed: false, section: null, source: 'all', size: 10 } as const
 const abcd = ['a', 'b', 'c', 'd']
 const options = { easy: abcd, normal: abcd, hard: abcd }
 const questions: Question[] = [
@@ -95,5 +95,48 @@ describe('streakOf', () => {
     ['abaa', 2],
   ])('ответы «%s» → %i', (answers, streak) => {
     expect(streakOf(five, [...answers])).toBe(streak)
+  })
+})
+
+describe('экзамен', () => {
+  const exam = { ...config, mode: 'exam', timed: true } as const
+  const start = quizReducer({ step: 'setup' }, { type: 'start', config: exam, questions, now: 1000 })
+
+  it('ответ можно поменять, к вопросу — вернуться, подсказки нет', () => {
+    let s = quizReducer(start, { type: 'answer', key: 'c' })
+    s = quizReducer(s, { type: 'goto', index: 1 })
+    s = quizReducer(s, { type: 'goto', index: 0 })
+    s = quizReducer(s, { type: 'answer', key: 'a' })
+    s = quizReducer(s, { type: 'hint', hide: ['c', 'd'] })
+    s = quizReducer(s, { type: 'goto', index: 9 })
+    expect(s).toMatchObject({ step: 'play', index: 0, answers: ['a', null], hidden: {} })
+  })
+
+  it('время: полминуты на вопрос', () => {
+    expect(start).toMatchObject({ deadline: 61_000 })
+    expect([1, 10, 25, 50].map(examMinutes)).toEqual([1, 5, 13, 25])
+    const free = quizReducer({ step: 'setup' }, { type: 'start', config: { ...exam, timed: false }, questions, now: 0 })
+    expect(free).toMatchObject({ deadline: null })
+  })
+
+  it('неотвеченные вопросы идут в итог, в тренировке — нет', () => {
+    expect(scoredIndexes('exam', questions, ['a', null])).toEqual([0, 1])
+    expect(scoredIndexes('train', questions, ['a'])).toEqual([0])
+  })
+
+  it.each([[100, 5], [86, 5], [85, 4], [71, 4], [70, 3], [56, 3], [55, 2], [0, 2]])('%i%% → %i', (percent, grade) => {
+    expect(gradeOf(percent)).toBe(grade)
+  })
+})
+
+describe('карточки', () => {
+  it('незнакомая возвращается в конец, в итог идет первая попытка', () => {
+    let s = quizReducer({ step: 'setup' }, { type: 'start', config: { ...config, mode: 'cards' }, questions, now: 0 })
+    s = quizReducer(s, { type: 'grade', known: false })
+    expect(s).toMatchObject({ queue: [1, 0], answers: [UNKNOWN, null] })
+    s = quizReducer(s, { type: 'grade', known: true })
+    s = quizReducer(s, { type: 'grade', known: true })
+    expect(s).toMatchObject({ queue: [], answers: [UNKNOWN, 'b'] })
+    expect(quizReducer(s, { type: 'grade', known: true })).toBe(s)
   })
 })

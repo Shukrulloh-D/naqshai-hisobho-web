@@ -4,18 +4,20 @@ import type { CSSProperties } from 'react'
 import type { Catalog } from '@/entities/account'
 import { useStrings } from '@/entities/preferences'
 import { Button, Icon } from '@/shared/ui'
-import { countCorrect } from '../model/session'
-import type { Question } from '../model/types'
+import { gradeOf, scoredIndexes, UNKNOWN, type Answer } from '../model/session'
+import type { Question, QuizMode } from '../model/types'
 import { AccountNote } from './AccountNote'
 import { useQuestionText } from './question-text'
 import styles from './QuizResult.module.css'
 
 interface QuizResultProps {
   catalog: Catalog
+  mode: QuizMode
   questions: Question[]
-  answers: string[]
+  answers: Answer[]
   hidden: Record<number, string[]>
   durationMs: number
+  timeUp: boolean
   newBest: boolean
   onAgain: () => void
   onRetryMistakes: (mistakes: Question[]) => void
@@ -28,15 +30,15 @@ const formatDuration = (ms: number) => {
 }
 
 export function QuizResult(props: QuizResultProps) {
-  const { catalog, questions, answers, hidden, durationMs, newBest, onAgain, onRetryMistakes, onSetup } = props
+  const { catalog, mode, questions, answers, hidden, durationMs, timeUp, newBest, onAgain, onRetryMistakes, onSetup } = props
   const { strings, language } = useStrings()
   const { label } = useQuestionText(catalog)
-  // Если вышли раньше, считаем только отвеченные вопросы.
-  const answered = questions.slice(0, answers.length)
-  const correct = countCorrect(answered, answers)
-  const percent = answered.length ? Math.round((correct / answered.length) * 100) : 0
+  const isRight = (i: number) => answers[i] === questions[i]!.key
+  const scored = scoredIndexes(mode, questions, answers)
+  const correct = scored.filter(isRight).length
+  const percent = scored.length ? Math.round((correct / scored.length) * 100) : 0
   const praise = strings.quizPraise[percent >= 90 ? 0 : percent >= 70 ? 1 : percent >= 50 ? 2 : 3]
-  const mistakes = answered.filter((q, i) => answers[i] !== q.key)
+  const mistakes = scored.filter((i) => !isRight(i)).map((i) => questions[i]!)
   const hints = Object.keys(hidden).length
 
   return (
@@ -45,8 +47,9 @@ export function QuizResult(props: QuizResultProps) {
         <p className={styles.ring} style={{ '--percent': percent } as CSSProperties}>
           <span>{percent}%</span>
         </p>
-        <p className={styles.count}>{strings.quizScore(correct, answered.length)}</p>
-        <p className={styles.praise}>{praise}</p>
+        <p className={styles.count}>{strings.quizScore(correct, scored.length)}</p>
+        {mode === 'exam' && <p className={styles.grade}>{strings.quizGrade(gradeOf(percent))}</p>}
+        <p className={styles.praise}>{timeUp ? strings.quizTimeUp : praise}</p>
         <p className={styles.meta}>
           {strings.quizTime} {formatDuration(durationMs)}
           {hints > 0 && ` · ${strings.quizHintsUsed(hints)}`}
@@ -73,8 +76,8 @@ export function QuizResult(props: QuizResultProps) {
         {mistakes.length === 0 && <p className={styles.none}>{strings.quizNoMistakes}</p>}
         {/* Сначала ошибки, потом верные ответы */}
         <ol className={styles.review}>
-          {answered
-            .map((q, i) => ({ q, i, right: answers[i] === q.key }))
+          {scored
+            .map((i) => ({ q: questions[i]!, i, right: isRight(i) }))
             .sort((a, b) => Number(a.right) - Number(b.right))
             .map(({ q, i, right }) => {
               const entry = catalog.find(q.key)!
@@ -92,9 +95,15 @@ export function QuizResult(props: QuizResultProps) {
                       </summary>
                       <AccountNote entry={entry} />
                     </details>
-                    {!right && (
+                    {!right && answers[i] !== UNKNOWN && (
                       <p className={styles.yours}>
-                        {strings.quizYourAnswer}: <s>{label(q.kind, answers[i]!)}</s>
+                        {answers[i] ? (
+                          <>
+                            {strings.quizYourAnswer}: <s>{label(q.kind, answers[i])}</s>
+                          </>
+                        ) : (
+                          strings.quizNoAnswer
+                        )}
                       </p>
                     )}
                     {hidden[i] && <p className={styles.withHint}>{strings.quizWithHint}</p>}
