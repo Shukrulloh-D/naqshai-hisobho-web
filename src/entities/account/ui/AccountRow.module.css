@@ -80,3 +80,10 @@
 .row button:not(:hover) {
   background: none;
 }
+
+.mark {
+  border-radius: 0.1875rem;
+  background: var(--secondary-container);
+  color: inherit;
+  box-shadow: 0 0 0 0.125rem var(--secondary-container);
+}

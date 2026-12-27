@@ -1,7 +1,7 @@
 import { ACCOUNT_DOMAINS, oneOf, type AccountDomain } from '@/shared/config'
 import type { Language, Localized } from '@/shared/i18n'
-import { normalize } from '@/shared/lib'
 import { toSlug } from '../lib/slug'
+import { SearchIndex, type SearchResult } from './search/search-index'
 import type { Account, AccountDetails, AccountLink, AccountRecord, Entry } from './types'
 
 // Порт AccountCatalog.kt из Android-версии.
@@ -10,6 +10,7 @@ export class Catalog {
   private byKey = new Map<string, Entry>()
   private bySlug = new Map<string, Entry>()
   private byNumber = new Map<string, Entry[]>()
+  private indexes = new Map<AccountDomain, SearchIndex>()
 
   constructor(accounts: Account[]) {
     const grouped = Map.groupBy(accounts, (a) => a.domain)
@@ -63,31 +64,23 @@ export class Catalog {
     return this.entries(domain).filter((e) => !e.parent)
   }
 
-  // Порядок: начало номера, номер в любом месте, название на текущем языке, остальной текст.
-  // Внутри ранга — порядок плана (sort стабилен).
-  search(domain: AccountDomain, query: string, language: Language, sectionKey: string | null = null): Entry[] {
-    let scope = this.entries(domain)
-    if (sectionKey) scope = scope.filter((e) => rootOf(e).account.key === sectionKey)
+  // Подробности о порядке и опечатках — в search/search-index.ts.
+  search(domain: AccountDomain, query: string, language: Language, sectionKey: string | null = null): SearchResult {
+    const result = query.trim()
+      ? this.searchIndex(domain).search(query, language)
+      : { entries: this.entries(domain), marks: new Set<string>() }
+    if (!sectionKey) return result
+    return { ...result, entries: result.entries.filter((e) => rootOf(e).account.key === sectionKey) }
+  }
 
-    const q = normalize(query.trim())
-    if (!q) return scope
-
-    const digits = q.replaceAll(' ', '')
-    const isNumber = /^\d+$/.test(digits)
-    const terms = q.split(' ')
-
-    const ranked: [number, Entry][] = []
-    for (const entry of scope) {
-      const { number } = entry.account
-      let rank
-      if (isNumber && number.startsWith(digits)) rank = 0
-      else if (isNumber && number.includes(digits)) rank = 1
-      else if (terms.every((t) => entry.searchName[language].includes(t))) rank = 2
-      else if (terms.every((t) => entry.searchText.includes(t))) rank = 3
-      else continue
-      ranked.push([rank, entry])
+  // Индекс плана строится при первом поиске в нем, чтобы не замедлять открытие справочника.
+  private searchIndex(domain: AccountDomain): SearchIndex {
+    let index = this.indexes.get(domain)
+    if (!index) {
+      index = new SearchIndex(this.entries(domain))
+      this.indexes.set(domain, index)
     }
-    return ranked.sort((a, b) => a[0] - b[0]).map(([, entry]) => entry)
+    return index
   }
 }
 
@@ -140,16 +133,12 @@ function toLink({ account }: Entry): AccountLink {
 }
 
 function createEntry(account: Account, parent: Entry | null): Entry {
-  const { name, description } = account
-  const searchName = { tj: normalize(name.tj), ru: normalize(name.ru), en: normalize(name.en) }
   const entry: Entry = {
     account,
     parent,
     children: [],
     depth: parent ? parent.depth + 1 : 0,
     slug: toSlug(account.number),
-    searchName,
-    searchText: normalize([account.number, ...Object.values(name), ...Object.values(description)].join(' ')),
   }
   parent?.children.push(entry)
   return entry

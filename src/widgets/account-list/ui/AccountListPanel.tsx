@@ -10,6 +10,7 @@ import { FavoriteButton } from '@/features/toggle-favorite'
 import { Button, ButtonNavLink, CenteredMessage, Icon, IconLink, Logo, Spinner } from '@/shared/ui'
 import { useListArrows } from '../lib/use-list-arrows'
 import styles from './AccountListPanel.module.css'
+import { OtherPlans } from './OtherPlans'
 
 const RECENT_LIMIT = 5
 
@@ -36,7 +37,8 @@ export function AccountListPanel() {
   const selected =
     opened?.domain && opened.slug ? catalog?.findBySlug(opened.domain, opened.slug) : undefined
 
-  let items = catalog?.search(domain, query, language, section) ?? []
+  const found = catalog?.search(domain, query, language, section)
+  let items = found?.entries ?? []
   if (filter.onlyFavorites) {
     const favoriteKeys = new Set(favorites)
     items = items.filter((e) => favoriteKeys.has(e.account.key))
@@ -92,7 +94,10 @@ export function AccountListPanel() {
     }
     if (items.length === 0) {
       return (
-        <CenteredMessage>{filter.onlyFavorites && !searching ? strings.noFavorites : strings.nothingFound}</CenteredMessage>
+        <CenteredMessage>
+          {filter.onlyFavorites && !searching ? strings.noFavorites : strings.nothingFound}
+          {searching && !filter.onlyFavorites && <OtherPlans catalog={catalog} query={query} hasSection={!!section} />}
+        </CenteredMessage>
       )
     }
     return (
@@ -126,6 +131,7 @@ export function AccountListPanel() {
               language={language}
               flat={flat}
               selected={entry === selected}
+              marks={found?.marks}
               action={<FavoriteButton accountKey={entry.account.key} />}
             />
           ))}
