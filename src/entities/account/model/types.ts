@@ -25,9 +25,6 @@ export interface Entry {
   children: Entry[]
   depth: number
   slug: string
-  // Нормализованный текст для поиска: название на каждом языке и все сразу.
-  searchName: Localized
-  searchText: string
 }
 
 export interface AccountLink {

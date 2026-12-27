@@ -82,41 +82,41 @@ describe('иерархия', () => {
 
 describe('поиск', () => {
   it('можно ограничить одним разделом', () => {
-    expect(numbers(catalog.search('credit', '', 'ru', 'credit:10000'))).toEqual([
+    expect(numbers(catalog.search('credit', '', 'ru', 'credit:10000').entries)).toEqual([
       '10000',
       '10100',
       '10101',
       '10105',
       '10200',
     ])
-    expect(catalog.search('credit', 'Обязательства', 'ru', 'credit:10000')).toHaveLength(0)
+    expect(catalog.search('credit', 'Обязательства', 'ru', 'credit:10000').entries).toHaveLength(0)
   })
 
   it('пустой запрос возвращает все', () => {
-    expect(catalog.search('credit', '  ', 'ru')).toHaveLength(6)
+    expect(catalog.search('credit', '  ', 'ru').entries).toHaveLength(6)
   })
 
   it('совпадения по началу номера идут первыми', () => {
-    expect(numbers(catalog.search('credit', '101', 'ru'))).toEqual(['10100', '10101', '10105'])
+    expect(numbers(catalog.search('credit', '101', 'ru').entries)).toEqual(['10100', '10101', '10105'])
   })
 
   it('совпадения в названии выше совпадений в описании', () => {
-    expect(numbers(catalog.search('credit', 'наличность', 'ru'))).toEqual(['10100', '10101'])
+    expect(numbers(catalog.search('credit', 'наличность', 'ru').entries)).toEqual(['10100', '10101'])
   })
 
   it('должны совпасть все слова', () => {
-    expect(numbers(catalog.search('credit', 'касса иностранная', 'ru'))).toEqual(['10105'])
+    expect(numbers(catalog.search('credit', 'касса иностранная', 'ru').entries)).toEqual(['10105'])
   })
 
   it('не различает регистр, ё и таджикские буквы', () => {
     expect(normalize('ЁЛКА')).toBe('елка')
     expect(normalize('Ҳисоби  кӯтоҳмуддат')).toBe('хисоби кутохмуддат')
     expect(normalize('Ҷек Қ Ғ Ӣ')).toBe('чек к г и')
-    expect(catalog.search('credit', 'КАССА', 'ru').length).toBeGreaterThan(0)
+    expect(catalog.search('credit', 'КАССА', 'ru').entries.length).toBeGreaterThan(0)
   })
 
   it('ищет и на других языках', () => {
-    expect(numbers(catalog.search('credit', 'Активы en', 'tj'))).toEqual(['10000'])
+    expect(numbers(catalog.search('credit', 'Активы en', 'tj').entries)).toEqual(['10000'])
   })
 })
 
