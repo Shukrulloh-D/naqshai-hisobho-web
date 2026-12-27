@@ -144,9 +144,12 @@
   transition: background-color 0.15s, border-color 0.15s, transform 0.1s;
 }
 
-.option:not(:disabled):hover {
-  border-color: var(--primary);
-  background: var(--state-hover);
+/* Только мышь: на телефоне hover залипает, и нетронутый вариант следующего вопроса выглядел бы выбранным. */
+@media (hover: hover) {
+  .option:not(:disabled, [data-state]):hover {
+    border-color: var(--primary);
+    background: var(--state-hover);
+  }
 }
 
 .option:not(:disabled):active {
