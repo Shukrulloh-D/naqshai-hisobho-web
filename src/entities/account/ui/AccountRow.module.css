@@ -76,3 +76,7 @@
 .row button:not(:hover) {
   background: none;
 }
+
+.link:focus-visible {
+  outline-offset: -2px;
+}

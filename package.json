@@ -1,6 +1,6 @@
 {
   "name": "naqshai-hisobho-web",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,6 +8,7 @@
     "dev": "next dev",
     "prebuild": "node scripts/sync-data.mjs --if-missing",
     "build": "next build",
+    "postbuild": "node scripts/build-sw.mjs",
     "preview": "python3 -m http.server 4173 -d out",
     "lint": "eslint .",
     "typecheck": "next typegen && node node_modules/typescript7/bin/tsc --noEmit",

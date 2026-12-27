@@ -1,6 +1,6 @@
 'use client'
 
-import { Chip, ChipRow } from './Chip'
+import { useId } from 'react'
 import styles from './ChoiceGroup.module.css'
 
 interface ChoiceGroupProps<T extends string> {
@@ -11,18 +11,20 @@ interface ChoiceGroupProps<T extends string> {
   onChange: (value: T) => void
 }
 
-// Одна настройка — одна строка; при крупном шрифте чипы переносятся.
+// Одна настройка — одна строка: название слева, варианты справа. Настоящие radio, поэтому стрелки работают сами.
 export function ChoiceGroup<T extends string>({ title, value, options, labelOf, onChange }: ChoiceGroupProps<T>) {
+  const name = useId()
   return (
-    <section>
-      <h2 className={styles.title}>{title}</h2>
-      <ChipRow label={title} wrap>
+    <div className={styles.row} role="radiogroup" aria-labelledby={`${name}-title`}>
+      <span id={`${name}-title`}>{title}</span>
+      <div className={styles.options}>
         {options.map((option) => (
-          <Chip key={option} selected={option === value} onClick={() => onChange(option)}>
+          <label key={option}>
+            <input type="radio" name={name} checked={option === value} onChange={() => onChange(option)} />
             {labelOf(option)}
-          </Chip>
+          </label>
         ))}
-      </ChipRow>
-    </section>
+      </div>
+    </div>
   )
 }

@@ -17,9 +17,10 @@ export interface Strings {
   accountsCount: (n: number) => string
   domainShort: Record<AccountDomain, string>
   domainFull: Record<AccountDomain, string>
+  planSource: Record<AccountDomain, string>
   chart: string
   groupDescription: (number: string) => string
-  chooseAccount: string
+  plans: string
   officialTextInRussian: string
   account: string
   description: string
@@ -90,24 +91,28 @@ export interface Strings {
   // ссылки
   copyLink: string
   shareEmail: string
-  tips: string[]
   linkCopied: string
   numberInPlans: (number: string) => string
   searchShortcut: string
+  shortcuts: string
+  shortcutName: Record<'search' | 'move' | 'open' | 'favorite' | 'close' | 'help', string>
+  close: string
   // главная
   home: string
   catalog: string
   landingTitle: string
-  landingLead: string
-  openCatalog: string
-  takeQuiz: string
-  problemTitle: string
-  problemText: string
-  solutionText: string
-  statsTitle: string
-  statsTotal: (count: string) => string
-  featuresTitle: string
-  features: Record<'languages' | 'search' | 'quiz' | 'export' | 'offline' | 'free', [title: string, text: string]>
+  landingLead: (count: string) => string
+  landingFind: string
+  landingExamples: string[]
+  landingFullPlan: string
+  landingQuizTitle: string
+  landingQuizMore: string
+  landingApp: string
+  landingOffline: string
+  exportToExcel: string
+  install: string
+  installIos: string
+  offlineReady: string
   playTitle: string
   playText: string
   playButton: string
@@ -148,9 +153,15 @@ const tj: Strings = {
     business: 'Нақшаи ҳисобҳои субъектҳои хоҷагидорӣ (корхонаҳо)',
     budget: 'Нақшаи ҳисобҳои муассисаҳои буҷетӣ',
   },
+  planSource: {
+    credit: 'БМТ, №181 аз 30.06.2010',
+    islamic: 'БМТ, №45 аз 12.04.2018',
+    business: 'Вазорати молия, №41 аз 27.05.2011',
+    budget: 'Вазорати молия, №173 аз 26.01.2015',
+  },
   chart: 'Нақшаи ҳисобҳо',
   groupDescription: (n) => `Тавсифи гурӯҳи ${n}`,
-  chooseAccount: 'Ҳисобро аз рӯйхат интихоб кунед',
+  plans: 'Нақшаҳои ҳисобҳо',
   officialTextInRussian: 'Матни расмӣ ба забони русӣ',
   account: 'Ҳисоб',
   description: 'Тавсиф',
@@ -232,36 +243,34 @@ const tj: Strings = {
   quizWithHint: 'бо ёрӣ',
   copyLink: 'Нусхаи истинод',
   shareEmail: 'Почтаи электронӣ',
-  tips: [
-    'Барои ҷустуҷӯ / ё Ctrl+K -ро пахш кунед',
-    '★ — ҳисобро ба интихобшуда илова кунед',
-    'Истиноди ҳисобро нусха бардоред ва фиристед',
-  ],
   linkCopied: 'Истинод нусха бардошта шуд',
   numberInPlans: (n) => `Ҳисоби ${n} дар якчанд нақша ҳаст`,
   searchShortcut: 'Ҷустуҷӯ: / ё Ctrl+K',
+  shortcuts: 'Клавишҳо',
+  shortcutName: {
+    search: 'Ҷустуҷӯ',
+    move: 'Аз рӯйи рӯйхат',
+    open: 'Кушодани ҳисоб',
+    favorite: 'Ба интихобшудаҳо',
+    close: 'Пӯшидани ҳисоб',
+    help: 'Ин рӯйхат',
+  },
+  close: 'Пӯшидан',
   home: 'Саҳифаи асосӣ',
   catalog: 'Маълумотнома',
-  landingTitle: 'Нақшаи ҳисобҳои Тоҷикистон — дар як ҷо',
-  landingLead: 'Чор нақшаи расмии ҳисобҳо бо забонҳои тоҷикӣ, русӣ ва англисӣ. Ҷустуҷӯ аз рӯи рақам ва ном дар як сония.',
-  openCatalog: 'Кушодани маълумотнома',
-  takeQuiz: 'Супоридани тест',
-  problemTitle: 'Барои чӣ лозим аст',
-  problemText:
-    'Нақшаҳои ҳисобҳо дар қарорҳо ва фармоишҳои гуногун, дар PDF ва сомонаҳои алоҳида нашр шудаанд, аксар вақт танҳо бо як забон. Барои ёфтани рақами ҳисоб ва фаҳмидани он ки дар он чӣ ба ҳисоб гирифта мешавад, садҳо саҳифаро варақ задан лозим меояд.',
-  solutionText:
-    'Naqshai Hisobho онҳоро дар як маълумотнома ҷамъ овардааст: номҳо бо се забон, тавсифҳо аз ҳуҷҷатҳои расмӣ, сохтор аз бахш то зерҳисоб.',
-  statsTitle: 'Дар дохил чӣ ҳаст',
-  statsTotal: (n) => `Ҳамагӣ ${n} ҳисоб`,
-  featuresTitle: 'Имкониятҳо',
-  features: {
-    languages: ['Се забон', 'Тоҷикӣ, русӣ ва англисӣ. Номи ҳисоб дарҳол бо ҳар се забон.'],
-    search: ['Ҷустуҷӯи тез', 'Аз рӯи рақам, ном ва тавсиф. «хисоб» «ҳисоб»-ро меёбад.'],
-    quiz: ['Тест барои донишҷӯён', 'Рақам ↔ ном, таҳлили хатоҳо ва беҳтарин натиҷаҳо.'],
-    export: ['Содирот ба Excel', 'Нақшаро пурра ба Excel ё CSV зеркашӣ кунед.'],
-    offline: ['Бе интернет', 'Барномаи Android бе интернет кор мекунад.'],
-    free: ['Ройгон', 'Бе реклама ва бе бақайдгирӣ.'],
-  },
+  landingTitle: 'Нақшаи ҳисобҳои Тоҷикистон',
+  landingLead: (n) => `${n} ҳисоби муҳосибӣ аз чор нақшаи расмӣ, бо тоҷикӣ, русӣ ва англисӣ.`,
+  landingFind: 'Ёфтан',
+  landingExamples: ['10101', 'касса', 'қарз'],
+  landingFullPlan: 'Тамоми нақша',
+  landingQuizTitle: 'Худро санҷед',
+  landingQuizMore: 'Гузаштан ба тест',
+  landingApp: 'Барнома',
+  landingOffline: 'Сомона баъди боздиди аввал бе интернет кор мекунад. Онро ба экрани асосӣ илова кардан мумкин аст.',
+  exportToExcel: 'Ба Excel зеркашӣ кардан',
+  install: 'Насб кардан',
+  installIos: 'iPhone: Safari → «Поделиться» → «На экран „Домой“»',
+  offlineReady: 'Бе интернет кор мекунад',
   playTitle: 'Барнома барои Android',
   playText:
     'Бе интернет кор мекунад. Ҳоло дар Google Play санҷиши пӯшида гузаронида мешавад: истинодро кушоед, санҷишгар шавед ва барномаро насб кунед.',
@@ -302,9 +311,15 @@ const ru: Strings = {
     business: 'План счетов хозяйствующих субъектов (предприятий)',
     budget: 'План счетов бюджетных учреждений',
   },
+  planSource: {
+    credit: 'НБТ, №181 от 30.06.2010',
+    islamic: 'НБТ, №45 от 12.04.2018',
+    business: 'Минфин, №41 от 27.05.2011',
+    budget: 'Минфин, №173 от 26.01.2015',
+  },
   chart: 'План счетов',
   groupDescription: (n) => `Описание группы ${n}`,
-  chooseAccount: 'Выберите счет в списке',
+  plans: 'Планы счетов',
   officialTextInRussian: 'Официальный текст на русском языке',
   account: 'Счёт',
   description: 'Описание',
@@ -386,36 +401,34 @@ const ru: Strings = {
   quizWithHint: 'с подсказкой',
   copyLink: 'Скопировать ссылку',
   shareEmail: 'Почта',
-  tips: [
-    'Нажмите / или Ctrl+K, чтобы искать',
-    '★ — добавить счёт в избранное',
-    'Ссылку на счёт можно скопировать и отправить',
-  ],
   linkCopied: 'Ссылка скопирована',
   numberInPlans: (n) => `Счёт ${n} есть в нескольких планах`,
   searchShortcut: 'Поиск: / или Ctrl+K',
+  shortcuts: 'Клавиши',
+  shortcutName: {
+    search: 'Поиск',
+    move: 'По списку',
+    open: 'Открыть счёт',
+    favorite: 'В избранное',
+    close: 'Закрыть счёт',
+    help: 'Этот список',
+  },
+  close: 'Закрыть',
   home: 'Главная',
   catalog: 'Справочник',
-  landingTitle: 'План счетов Таджикистана — в одном месте',
-  landingLead: 'Четыре официальных плана счетов на таджикском, русском и английском. Поиск по номеру и названию за секунду.',
-  openCatalog: 'Открыть справочник',
-  takeQuiz: 'Пройти тест',
-  problemTitle: 'Зачем это нужно',
-  problemText:
-    'Планы счетов опубликованы в разных постановлениях и приказах, в PDF и на разных сайтах, часто только на одном языке. Чтобы найти номер счёта и понять, что на нём учитывается, приходится листать сотни страниц.',
-  solutionText:
-    'Naqshai Hisobho собрал их в одном справочнике: названия на трёх языках, описания из официальных документов, иерархия от раздела до субсчёта.',
-  statsTitle: 'Что внутри',
-  statsTotal: (n) => `Всего ${n} счетов`,
-  featuresTitle: 'Возможности',
-  features: {
-    languages: ['Три языка', 'Таджикский, русский и английский. Название счёта сразу на всех трёх.'],
-    search: ['Быстрый поиск', 'По номеру, названию и описанию. «хисоб» найдёт «ҳисоб».'],
-    quiz: ['Тест для студентов', 'Номер ↔ название, разбор ошибок и лучшие результаты.'],
-    export: ['Экспорт в Excel', 'Скачайте план целиком в Excel или CSV.'],
-    offline: ['Офлайн', 'Приложение для Android работает без интернета.'],
-    free: ['Бесплатно', 'Без рекламы и регистрации.'],
-  },
+  landingTitle: 'План счетов Таджикистана',
+  landingLead: (n) => `Четыре официальных плана на таджикском, русском и английском. Всего счетов: ${n}.`,
+  landingFind: 'Найти',
+  landingExamples: ['10101', 'касса', 'кредит'],
+  landingFullPlan: 'Весь план',
+  landingQuizTitle: 'Проверьте себя',
+  landingQuizMore: 'Перейти к тесту',
+  landingApp: 'Приложение',
+  landingOffline: 'После первого визита сайт работает без интернета. Его можно добавить на главный экран.',
+  exportToExcel: 'Скачать в Excel',
+  install: 'Установить',
+  installIos: 'iPhone: Safari → «Поделиться» → «На экран „Домой“»',
+  offlineReady: 'Работает без интернета',
   playTitle: 'Приложение для Android',
   playText:
     'Работает без интернета. Сейчас в Google Play идёт закрытое тестирование: откройте ссылку, станьте тестировщиком и установите приложение.',
@@ -456,9 +469,15 @@ const en: Strings = {
     business: 'Chart of accounts for business entities',
     budget: 'Chart of accounts for budget institutions',
   },
+  planSource: {
+    credit: 'NBT, No. 181 of 30 June 2010',
+    islamic: 'NBT, No. 45 of 12 April 2018',
+    business: 'Ministry of Finance, No. 41 of 27 May 2011',
+    budget: 'Ministry of Finance, No. 173 of 26 January 2015',
+  },
   chart: 'Chart of accounts',
   groupDescription: (n) => `Description of group ${n}`,
-  chooseAccount: 'Choose an account from the list',
+  plans: 'Charts of accounts',
   officialTextInRussian: 'No official English text – the official Russian text is shown.',
   account: 'Account',
   description: 'Description',
@@ -539,36 +558,34 @@ const en: Strings = {
   quizWithHint: 'with hint',
   copyLink: 'Copy link',
   shareEmail: 'Email',
-  tips: [
-    'Press / or Ctrl+K to search',
-    '★ adds an account to favorites',
-    'Copy a link to any account and send it',
-  ],
   linkCopied: 'Link copied',
   numberInPlans: (n) => `Account ${n} exists in several charts`,
   searchShortcut: 'Search: / or Ctrl+K',
+  shortcuts: 'Keyboard shortcuts',
+  shortcutName: {
+    search: 'Search',
+    move: 'Move through the list',
+    open: 'Open account',
+    favorite: 'Add to favorites',
+    close: 'Close account',
+    help: 'This list',
+  },
+  close: 'Close',
   home: 'Home',
   catalog: 'Accounts',
-  landingTitle: 'Tajikistan’s charts of accounts in one place',
-  landingLead: 'Four official charts of accounts in Tajik, Russian and English. Find any account by number or name in a second.',
-  openCatalog: 'Open the reference',
-  takeQuiz: 'Take the quiz',
-  problemTitle: 'Why it exists',
-  problemText:
-    'Charts of accounts are scattered across resolutions, orders, PDFs and websites, often in only one language. Finding an account number and what it is used for means paging through hundreds of pages.',
-  solutionText:
-    'Naqshai Hisobho puts them into one reference: names in three languages, descriptions from official documents, the hierarchy from section to sub-account.',
-  statsTitle: 'What’s inside',
-  statsTotal: (n) => `${n} accounts in total`,
-  featuresTitle: 'Features',
-  features: {
-    languages: ['Three languages', 'Tajik, Russian and English. Every account name in all three.'],
-    search: ['Fast search', 'By number, name and description. “хисоб” finds “ҳисоб”.'],
-    quiz: ['Quiz for students', 'Number ↔ name, mistake review and best results.'],
-    export: ['Export to Excel', 'Download a whole chart as Excel or CSV.'],
-    offline: ['Offline', 'The Android app works without internet.'],
-    free: ['Free', 'No ads, no sign-up.'],
-  },
+  landingTitle: 'Tajikistan’s chart of accounts',
+  landingLead: (n) => `${n} accounts from four official charts, in Tajik, Russian and English.`,
+  landingFind: 'Find',
+  landingExamples: ['10101', 'cash', 'loans'],
+  landingFullPlan: 'Full chart',
+  landingQuizTitle: 'Test yourself',
+  landingQuizMore: 'Go to the quiz',
+  landingApp: 'App',
+  landingOffline: 'After the first visit the site works offline. You can add it to your home screen.',
+  exportToExcel: 'Download as Excel',
+  install: 'Install',
+  installIos: 'iPhone: Safari → Share → Add to Home Screen',
+  offlineReady: 'Works offline',
   playTitle: 'Android app',
   playText:
     'Works offline. The app is in closed testing on Google Play: open the link, become a tester and install it.',

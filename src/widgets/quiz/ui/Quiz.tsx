@@ -157,7 +157,7 @@ function Toolbar({ title, action }: { title: string; action?: ReactNode }) {
   const { strings } = useStrings()
   return (
     <header className={styles.toolbar}>
-      <IconLink href="/" icon="back" label={strings.back} />
+      <IconLink href="/accounts" icon="back" label={strings.back} />
       <h1>{title}</h1>
       {action}
     </header>

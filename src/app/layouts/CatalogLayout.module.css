@@ -15,8 +15,8 @@
   background: var(--surface);
 }
 
-/* Телефон: видна одна панель. Список прячется через visibility, чтобы не терять прокрутку. */
-@media (max-width: 899.98px) {
+/* Телефон стоя: видна одна панель. Список прячется через visibility, чтобы не терять прокрутку. */
+@media (max-width: 719.98px) {
   .layout:not([data-account-open]) .details {
     display: none;
   }
@@ -26,9 +26,9 @@
   }
 }
 
-@media (min-width: 900px) {
+@media (min-width: 720px) {
   .layout {
-    grid-template-columns: minmax(22rem, 28rem) 1fr;
+    grid-template-columns: clamp(19rem, 38%, 27rem) 1fr;
   }
 
   .list {

@@ -1,5 +1,7 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
+import { parseCatalogPath } from '@/entities/account'
 import { preferences, usePreferences } from '@/entities/preferences'
 import { APP_BRAND } from '@/shared/config'
 import { HTML_LANG, LANGUAGE_NAME, LANGUAGES, STRINGS } from '@/shared/i18n'
@@ -10,7 +12,9 @@ import styles from './WelcomeDialog.module.css'
 export function WelcomeDialog() {
   const hydrated = useHydrated()
   const { onboarded } = usePreferences()
-  if (!hydrated || onboarded) return null
+  const location = parseCatalogPath(usePathname())
+  // Только на входе в справочник: лендинг и счет, открытый по ссылке, экран не закрывает.
+  if (!hydrated || onboarded || !location || location.slug) return null
 
   // Первый экран всегда на таджикском, выбор языка — на всех трех.
   const strings = STRINGS.tj

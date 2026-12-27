@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import { BOOT_SCRIPT, PreferencesSync } from '@/entities/preferences'
 import { SearchHotkey } from '@/features/account-filter'
+import { ServiceWorker } from '@/features/install-app'
+import { ShortcutsDialog } from '@/features/shortcuts'
 import { APP_BRAND, SITE_URL } from '@/shared/config'
 import { WelcomeDialog } from '@/widgets/welcome'
 import '@/app/styles/globals.css'
@@ -13,6 +15,7 @@ export const metadata: Metadata = {
   applicationName: APP_BRAND,
   metadataBase: new URL(SITE_URL),
   openGraph: { siteName: APP_BRAND, type: 'website', locale: 'tg_TJ', alternateLocale: ['ru_RU', 'en_US'] },
+  appleWebApp: { title: 'Hisobho', capable: true, statusBarStyle: 'default' },
   twitter: { card: 'summary' },
   // Подтверждение владения сайтом в Google Search Console.
   verification: { google: 'ivjrMueXbSWE5N1sWQExxZrlHHD0HRTP3ccE6gb_M_4' },
@@ -39,7 +42,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <PreferencesSync />
         <SearchHotkey />
+        <ServiceWorker />
         {children}
+        <ShortcutsDialog />
         <WelcomeDialog />
       </body>
     </html>
