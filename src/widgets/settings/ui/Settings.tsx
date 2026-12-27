@@ -4,10 +4,9 @@ import { useStrings } from '@/entities/preferences'
 import { PreferencesForm } from '@/features/change-preferences'
 import { ExportPlan } from '@/features/export-plan'
 import { InstallButton, useOfflineReady } from '@/features/install-app'
-import { openShortcuts } from '@/features/shortcuts'
 import { ACCOUNT_DOMAINS, APP_BRAND, APP_VERSION, TELEGRAM_URL } from '@/shared/config'
 import { useTitle } from '@/shared/lib/react'
-import { Button, ButtonLink, Card, Icon, IconLink } from '@/shared/ui'
+import { ButtonLink, Card, Icon, IconLink } from '@/shared/ui'
 import styles from './Settings.module.css'
 
 export function Settings() {
@@ -25,12 +24,6 @@ export function Settings() {
       <main className={styles.content}>
         <div>
           <PreferencesForm />
-          <div className={`${styles.row} ${styles.keyboard}`}>
-            <span>{strings.shortcuts}</span>
-            <Button variant="text" onClick={openShortcuts}>
-              ?
-            </Button>
-          </div>
           {offlineReady && (
             <div className={styles.row}>
               <span className={styles.offline}>

@@ -151,6 +151,7 @@ export function AccountListPanel() {
           </Link>
           <nav className={styles.headerActions}>
             <ButtonNavLink href="/quiz" variant="text" className={styles.quizLink}>
+              <Icon name="school" size={20} />
               {strings.quiz}
             </ButtonNavLink>
             <IconLink href="/settings" icon="settings" label={strings.settings} />

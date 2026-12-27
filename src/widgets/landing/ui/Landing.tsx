@@ -8,9 +8,9 @@ import { useStrings } from '@/entities/preferences'
 import { accountFilter } from '@/features/account-filter'
 import { LanguageSwitch } from '@/features/change-preferences'
 import { InstallButton } from '@/features/install-app'
-import { ACCOUNT_DOMAINS, APP_BRAND, APP_VERSION, GOOGLE_PLAY_URL, TELEGRAM_URL } from '@/shared/config'
+import { ACCOUNT_DOMAINS, APP_BRAND, GOOGLE_PLAY_URL, TELEGRAM_URL } from '@/shared/config'
 import { HTML_LANG, LANGUAGE_NAME, LANGUAGES, type Language } from '@/shared/i18n'
-import { Button, ButtonLink, IconLink, Logo } from '@/shared/ui'
+import { Button, ButtonLink, Icon, IconLink, Logo } from '@/shared/ui'
 import type { LandingAccount } from '../model/types'
 import { SampleQuestion, type Question } from './SampleQuestion'
 import styles from './Landing.module.css'
@@ -20,6 +20,15 @@ interface LandingProps {
   rows: LandingAccount[]
   question?: Question
 }
+
+// Что умеет сайт и где это найти.
+const USES = {
+  find: '/accounts',
+  read: accountHref('credit', '10101'),
+  learn: '/quiz',
+  export: '/settings#export',
+  offline: '/#app',
+} as const
 
 const formatNumber = (n: number, language: Language) => new Intl.NumberFormat(language === 'en' ? 'en-US' : 'ru-RU').format(n)
 
@@ -43,8 +52,14 @@ export function Landing({ counts, rows, question }: LandingProps) {
           <span>{APP_BRAND}</span>
         </Link>
         <nav className={styles.nav}>
-          <Link href="/accounts">{strings.catalog}</Link>
-          <Link href="/quiz">{strings.quiz}</Link>
+          <Link href="/accounts">
+            <Icon name="book" size={20} />
+            {strings.catalog}
+          </Link>
+          <Link href="/quiz">
+            <Icon name="school" size={20} />
+            {strings.quiz}
+          </Link>
         </nav>
         <LanguageSwitch />
         <IconLink href="/settings" icon="settings" label={strings.settings} className={styles.settings} />
@@ -83,6 +98,20 @@ export function Landing({ counts, rows, question }: LandingProps) {
             ))}
           </p>
         </section>
+
+        <Section title={strings.landingUsesTitle}>
+          <ul className={styles.uses}>
+            {Object.entries(USES).map(([key, href]) => {
+              const [title, text] = strings.landingUses[key as keyof typeof USES]
+              return (
+                <li key={key}>
+                  <Link href={href}>{title}</Link>
+                  <span>{text}</span>
+                </li>
+              )
+            })}
+          </ul>
+        </Section>
 
         <section className={styles.sheet} aria-label={strings.domainFull.credit}>
           <table>
@@ -134,7 +163,7 @@ export function Landing({ counts, rows, question }: LandingProps) {
           </Section>
         )}
 
-        <Section title={strings.landingApp}>
+        <Section id="app" title={strings.landingApp}>
           <p className={styles.text}>{strings.landingOffline}</p>
           <InstallButton className={styles.install} />
           <h3 className={styles.subtitle}>Android</h3>
@@ -154,7 +183,6 @@ export function Landing({ counts, rows, question }: LandingProps) {
         <p>{strings.dataSource}</p>
         <p>{strings.disclaimer}</p>
         <p>
-          {strings.version(APP_VERSION)} ·{' '}
           <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">
             Telegram
           </a>
@@ -164,9 +192,9 @@ export function Landing({ counts, rows, question }: LandingProps) {
   )
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
   return (
-    <section className={styles.section}>
+    <section id={id} className={styles.section}>
       <h2>{title}</h2>
       <div>{children}</div>
     </section>
