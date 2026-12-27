@@ -1,7 +1,14 @@
 'use client'
 
 import { useEffect } from 'react'
-import { accountHref, CatalogLink, planHref, resolveDescription, type AccountDetails as Details } from '@/entities/account'
+import {
+  accountHref,
+  CatalogLink,
+  planHref,
+  resolveDescription,
+  sectionLabel,
+  type AccountDetails as Details,
+} from '@/entities/account'
 import { preferences, useStrings } from '@/entities/preferences'
 import { ShareButtons } from '@/features/share-account'
 import { FavoriteButton } from '@/features/toggle-favorite'
@@ -41,7 +48,7 @@ export function AccountDetails({ account }: { account: Details }) {
               {account.ancestors.map((a) => (
                 <li key={a.key}>
                   <CatalogLink href={accountHref(a.domain, a.number)}>
-                    <span className={styles.pathNumber}>{a.number}</span> {a.name[language]}
+                    {sectionLabel(a.name[language])}
                   </CatalogLink>
                 </li>
               ))}
@@ -53,15 +60,6 @@ export function AccountDetails({ account }: { account: Details }) {
           <span className={styles.number}>{account.number}</span> {account.name[language]}
         </h1>
 
-        <dl className={styles.translations}>
-          {LANGUAGES.filter((l) => l !== language).map((l) => (
-            <div key={l}>
-              <dt>{LANGUAGE_NAME[l]}</dt>
-              <dd lang={HTML_LANG[l]}>{account.name[l]}</dd>
-            </div>
-          ))}
-        </dl>
-
         {description.text && (
           <Card title={description.group ? strings.groupDescription(description.group.number) : strings.description}>
             {description.inRussian && <p className={styles.note}>{strings.officialTextInRussian}</p>}
@@ -70,6 +68,17 @@ export function AccountDetails({ account }: { account: Details }) {
             </p>
           </Card>
         )}
+
+        <Card title={strings.inOtherLanguages}>
+          <dl className={styles.translations}>
+            {LANGUAGES.filter((l) => l !== language).map((l) => (
+              <div key={l}>
+                <dt>{LANGUAGE_NAME[l]}</dt>
+                <dd lang={HTML_LANG[l]}>{account.name[l]}</dd>
+              </div>
+            ))}
+          </dl>
+        </Card>
 
         {account.children.length > 0 && (
           <Card title={`${strings.subaccounts} · ${account.children.length}`}>
