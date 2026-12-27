@@ -39,12 +39,12 @@ src/
     quiz/                    страница теста: загрузка справочника, переходы между экранами
   features/
     account-filter/          поиск, выбор плана, разделы, «только избранное»
+    install-app/             service worker и установка на устройство
+    shortcuts/               окно со списком клавиш
     toggle-favorite/
     share-account/           ссылка, копировать, поделиться
     export-plan/             экспорт в .xlsx / .csv: план, все планы (лист на план), раздел или избранное
     change-preferences/      язык, тема, размер шрифта
-    install-app/             service worker и установка на устройство
-    shortcuts/               окно со списком клавиш
     quiz/                    генерация вопросов, ход теста, рекорды в localStorage; экраны настроек, вопроса, итога
   entities/
     account/                 модель, дерево счетов, поиск (порт AccountCatalog.kt), строка списка
