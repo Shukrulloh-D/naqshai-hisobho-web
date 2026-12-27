@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const out = join(root, 'out')
 const DOMAINS = ['credit', 'islamic', 'business', 'budget']
-const PAGES = ['', 'accounts', ...DOMAINS.map((d) => `accounts/${d}`), 'quiz', 'settings']
+const PAGES = ['', 'accounts', ...DOMAINS.map((d) => `accounts/${d}`), 'quiz', 'settings', 'entries']
 
 const filesIn = (dir, recursive = false) =>
   existsSync(dir)

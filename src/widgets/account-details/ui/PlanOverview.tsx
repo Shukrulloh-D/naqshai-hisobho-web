@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect } from 'react'
 import { accountHref, CatalogLink, sectionLabel, type Plan } from '@/entities/account'
 import { preferences, useStrings } from '@/entities/preferences'
@@ -21,6 +22,12 @@ export function PlanOverview({ plan: { domain, count, sections } }: { plan: Plan
       <h1>{strings.domainFull[domain]}</h1>
       <p className={styles.meta}>
         {strings.planSource[domain]} · {strings.accountsCount(count)}
+        {domain === 'business' && (
+          <>
+            {' · '}
+            <Link href="/entries">{strings.entries}</Link>
+          </>
+        )}
       </p>
       {sections.map((section) => (
         <section key={section.number} className={styles.section}>

@@ -10,5 +10,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     catalog.entries(domain).map(({ account }) => `${accountHref(domain, account.number)}/`),
   )
   const plans = catalog.domains.map((domain) => `${planHref(domain)}/`)
-  return ['/', '/accounts/', '/quiz/', ...plans, ...accounts].map((path) => ({ url: `${SITE_URL}${path}` }))
+  return ['/', '/accounts/', '/quiz/', '/entries/', ...plans, ...accounts].map((path) => ({ url: `${SITE_URL}${path}` }))
 }

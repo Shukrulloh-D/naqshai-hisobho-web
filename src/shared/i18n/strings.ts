@@ -57,6 +57,7 @@ export interface Strings {
   recent: string
   clear: string
   quiz: string
+  entries: string
   quizSection: string
   quizSize: string
   quizModes: Record<'train' | 'exam' | 'cards', [title: string, hint: string]>
@@ -229,6 +230,7 @@ const tj: Strings = {
   recent: 'Охирин дидашуда',
   clear: 'Тоза кардан',
   quiz: 'Тест',
+  entries: 'Навиштҳо',
   quizSection: 'Бахш',
   quizSize: 'Шумораи саволҳо',
   quizModes: { train: ['Машқ', 'Ҷавоб дарҳол'], exam: ['Имтиҳон', 'Ҷавобҳо ва баҳо дар охир'], cards: ['Кортҳо', 'Ба ёд оред ва гардонед'] },
@@ -406,6 +408,7 @@ const ru: Strings = {
   recent: 'Недавно просмотренные',
   clear: 'Очистить',
   quiz: 'Тест',
+  entries: 'Проводки',
   quizSection: 'Раздел',
   quizSize: 'Количество вопросов',
   quizModes: { train: ['Тренировка', 'Ответ сразу'], exam: ['Экзамен', 'Ответы и оценка в конце'], cards: ['Карточки', 'Вспомните и переверните'] },
@@ -582,6 +585,7 @@ const en: Strings = {
   recent: 'Recently viewed',
   clear: 'Clear',
   quiz: 'Quiz',
+  entries: 'Entries',
   quizSection: 'Section',
   quizSize: 'Number of questions',
   quizModes: { train: ['Practice', 'Answer right away'], exam: ['Exam', 'Answers and grade at the end'], cards: ['Cards', 'Recall, then flip'] },

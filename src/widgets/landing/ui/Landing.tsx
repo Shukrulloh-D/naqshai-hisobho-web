@@ -45,6 +45,7 @@ export function Landing({ counts, rows, question }: LandingProps) {
         <nav className={styles.nav}>
           <Link href="/accounts">{strings.catalog}</Link>
           <Link href="/quiz">{strings.quiz}</Link>
+          <Link href="/entries">{strings.entries}</Link>
         </nav>
         <LanguageSwitch />
         <IconLink href="/settings" icon="settings" label={strings.settings} className={styles.settings} />
