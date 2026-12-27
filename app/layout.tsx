@@ -3,7 +3,6 @@ import type { ReactNode } from 'react'
 import { BOOT_SCRIPT, PreferencesSync } from '@/entities/preferences'
 import { SearchHotkey } from '@/features/account-filter'
 import { ServiceWorker } from '@/features/install-app'
-import { ShortcutsDialog } from '@/features/shortcuts'
 import { APP_BRAND, SITE_URL } from '@/shared/config'
 import { WelcomeDialog } from '@/widgets/welcome'
 import '@/app/styles/globals.css'
@@ -44,7 +43,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <SearchHotkey />
         <ServiceWorker />
         {children}
-        <ShortcutsDialog />
         <WelcomeDialog />
       </body>
     </html>

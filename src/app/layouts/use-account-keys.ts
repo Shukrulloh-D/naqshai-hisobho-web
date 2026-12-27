@@ -9,7 +9,7 @@ export function useAccountKeys({ domain, slug }: CatalogLocation) {
     if (!domain || !slug) return
     function onKey(event: KeyboardEvent) {
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || isTyping(event.target)) return
-      if (document.querySelector('dialog[open], [role="menu"]')) return
+      if (document.querySelector('[role="menu"]')) return
       if (event.code === 'KeyF') preferences.toggleFavorite(toKey(domain!, slug!))
       if (event.key === 'Escape') openInCatalog(planHref(domain!))
     }
