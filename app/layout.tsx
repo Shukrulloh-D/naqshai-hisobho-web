@@ -20,8 +20,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f7f9f4' },
-    { media: '(prefers-color-scheme: dark)', color: '#101511' },
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#131816' },
   ],
 }
 
@@ -30,6 +30,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     // BOOT_SCRIPT меняет атрибуты <html> до гидратации
     <html lang="tg" suppressHydrationWarning>
       <head>
+        {/* Шрифт нужен сразу, иначе текст сначала появится системным */}
+        {['latin', 'cyrillic', 'cyrillic-ext'].map((part) => (
+          <link key={part} rel="preload" href={`/fonts/golos-${part}.woff2`} as="font" type="font/woff2" crossOrigin="" />
+        ))}
         <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
       </head>
       <body>

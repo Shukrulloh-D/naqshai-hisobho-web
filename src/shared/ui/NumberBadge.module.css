@@ -1,20 +1,15 @@
+/* Номер — как в бухгалтерской книге: цифры столбцом, без плашки. */
 .badge {
   flex: none;
-  display: inline-block;
-  min-width: 4.5rem;
-  padding: 0.25rem 0.5rem;
-  border-radius: 0.5rem;
-  background: var(--primary-container);
-  color: var(--on-primary-container);
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
-  font-weight: 700;
+  min-width: 3.5rem;
+  color: var(--primary);
+  font-size: 1rem;
+  font-weight: 600;
   line-height: 1.4;
-  text-align: center;
   white-space: nowrap;
 }
 
 .strong {
-  background: var(--primary);
-  color: var(--on-primary);
+  color: var(--on-surface);
+  font-weight: 700;
 }
