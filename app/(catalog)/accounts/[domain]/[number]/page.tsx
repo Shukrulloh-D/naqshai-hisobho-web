@@ -4,7 +4,7 @@ import { accountHref, readCatalog, toDetails } from '@/entities/account/server'
 import { APP_BRAND } from '@/shared/config'
 import { AccountDetails } from '@/widgets/account-details'
 
-type Props = PageProps<'/account/[number]/[domain]'>
+type Props = PageProps<'/accounts/[domain]/[number]'>
 
 export const dynamicParams = false
 

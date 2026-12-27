@@ -5,18 +5,19 @@
   width: 2.5rem;
   height: 2.5rem;
   border: none;
-  border-radius: 50%;
-  background: var(--surface-container);
+  border-radius: var(--radius-s);
+  background: transparent;
   color: var(--on-surface-variant);
   cursor: pointer;
   transition: background-color 0.15s;
 }
 
 .button:hover {
-  background: var(--surface-container-high);
+  background: var(--state-hover);
+  color: var(--on-surface);
 }
 
 .button svg {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 1.375rem;
+  height: 1.375rem;
 }

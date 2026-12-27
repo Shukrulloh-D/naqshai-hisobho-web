@@ -31,6 +31,10 @@ async function fetchCatalog() {
   }
 }
 
+export function isCatalogReady() {
+  return store.get().status === 'ready'
+}
+
 export function useCatalog() {
   return useStore(store)
 }

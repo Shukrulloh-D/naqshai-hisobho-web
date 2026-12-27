@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect } from 'react'
+import { isTyping } from '@/shared/lib'
 import { accountFilter } from '../model/filter'
 
 // «/» или Ctrl+K (⌘K на Mac) — поиск по справочнику с любой страницы сайта.
@@ -25,8 +26,4 @@ export function SearchHotkey() {
   }, [pathname, router])
 
   return null
-}
-
-function isTyping(target: EventTarget | null) {
-  return target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))
 }

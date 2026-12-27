@@ -1,13 +1,14 @@
 'use client'
 
 import Link from 'next/link'
-import { useParams } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import { useDeferredValue, useEffect, useRef, useState } from 'react'
-import { AccountRow, loadCatalog, useCatalog, type Entry } from '@/entities/account'
+import { AccountRow, loadCatalog, parseCatalogPath, useCatalog, type Entry } from '@/entities/account'
 import { preferences, usePreferences, useStrings } from '@/entities/preferences'
 import { DomainTabs, SearchField, SectionFilter, useAccountFilter } from '@/features/account-filter'
 import { FavoriteButton } from '@/features/toggle-favorite'
 import { Button, ButtonNavLink, CenteredMessage, Icon, IconLink, Logo, Spinner } from '@/shared/ui'
+import { useListArrows } from '../lib/use-list-arrows'
 import styles from './AccountListPanel.module.css'
 
 const RECENT_LIMIT = 5
@@ -17,7 +18,7 @@ export function AccountListPanel() {
   const { domain, favorites, recent } = usePreferences()
   const { strings, language } = useStrings()
   const filter = useAccountFilter()
-  const params = useParams<{ number?: string; domain?: string }>()
+  const opened = parseCatalogPath(usePathname())
   const scrollRef = useRef<HTMLDivElement>(null)
   const [showScrollUp, setShowScrollUp] = useState(false)
 
@@ -33,7 +34,7 @@ export function AccountListPanel() {
   const sections = catalog?.sections(domain) ?? []
   const section = sections.some((s) => s.account.key === filter.section) ? filter.section : null
   const selected =
-    params.domain && params.number ? catalog?.findBySlug(params.domain, decodeURIComponent(params.number)) : undefined
+    opened?.domain && opened.slug ? catalog?.findBySlug(opened.domain, opened.slug) : undefined
 
   let items = catalog?.search(domain, query, language, section) ?? []
   if (filter.onlyFavorites) {
@@ -53,6 +54,25 @@ export function AccountListPanel() {
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0 })
   }, [filterKey])
+
+  useListArrows(scrollRef)
+
+  // Счет открыли по ссылке или из карточки — показываем его строку в списке. Видимая строка не двигается.
+  const selectedKey = selected?.account.key
+  useEffect(() => {
+    if (!selectedKey) return
+    const row = scrollRef.current?.querySelector('[data-row] > [aria-current]')?.parentElement
+    if (!row) return
+    // Высота строк за экраном примерная (content-visibility): после первой прокрутки она уточняется, и мы доводим.
+    let frame = 0
+    let left = 4
+    const reveal = () => {
+      row.scrollIntoView({ block: 'nearest' })
+      if (--left > 0) frame = requestAnimationFrame(reveal)
+    }
+    reveal()
+    return () => cancelAnimationFrame(frame)
+  }, [selectedKey, filterKey])
 
   function renderList() {
     if (status === 'error') {
@@ -116,32 +136,32 @@ export function AccountListPanel() {
 
   return (
     <div className={styles.panel}>
-      <header className={styles.header}>
-        <Link href="/" className={styles.brand}>
-          <Logo size={32} />
-          <h1>{strings.appTitle}</h1>
-        </Link>
-        <nav className={styles.headerActions}>
-          <ButtonNavLink href="/quiz" className={styles.quizLink}>
-            <Icon name="school" size={20} />
-            {strings.quiz}
-          </ButtonNavLink>
-          <IconLink href="/settings" icon="settings" label={strings.settings} />
-        </nav>
-      </header>
-
-      <div className={styles.controls}>
-        <SearchField />
-        <DomainTabs />
-        {catalog && <SectionFilter sections={sections} />}
-        {catalog && (flat || section) && (
-          <p className={styles.count} aria-live="polite">
-            {flat ? strings.foundCount(items.length) : strings.accountsCount(items.length)}
-          </p>
-        )}
-      </div>
-
+      {/* Прокручивается вся панель: шапка уезжает, поиск и планы остаются сверху */}
       <div ref={scrollRef} className={styles.scroll} onScroll={(e) => setShowScrollUp(e.currentTarget.scrollTop > 600)}>
+        <header className={styles.header}>
+          <Link href="/" className={styles.brand} aria-label={strings.home}>
+            <Logo size={28} />
+            <h1>{strings.appTitle}</h1>
+          </Link>
+          <nav className={styles.headerActions}>
+            <ButtonNavLink href="/quiz" variant="text" className={styles.quizLink}>
+              {strings.quiz}
+            </ButtonNavLink>
+            <IconLink href="/settings" icon="settings" label={strings.settings} />
+          </nav>
+        </header>
+
+        <div className={styles.controls}>
+          <SearchField />
+          <DomainTabs />
+          {catalog && <SectionFilter sections={sections} />}
+          {catalog && (flat || section) && (
+            <p className={styles.count} aria-live="polite">
+              {flat ? strings.foundCount(items.length) : strings.accountsCount(items.length)}
+            </p>
+          )}
+        </div>
+
         {renderList()}
       </div>
 

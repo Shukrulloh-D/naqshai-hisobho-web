@@ -1,41 +1,72 @@
-/* Цвета из Android-версии (ui/theme/Theme.kt). light-dark() берет значение по color-scheme. */
+/* Golos Text (Paratype, OFL): в нем есть таджикские ҳ ҷ қ ғ ӣ ӯ. Браузер скачивает только нужные части. */
+@font-face {
+  font-family: 'Golos';
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('/fonts/golos-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122,
+    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Golos';
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('/fonts/golos-cyrillic.woff2') format('woff2');
+  unicode-range: U+0301, U+0401-040C, U+040E-044F, U+0451-045C, U+045E-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: 'Golos';
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('/fonts/golos-cyrillic-ext.woff2') format('woff2');
+  unicode-range: U+0492-049D, U+04A0-04A5, U+04AA-04AB, U+04AE-04AF, U+04B2-04B3, U+04B6-04BB, U+04C0, U+04CF-04DF,
+    U+04E2-04EB, U+04EE-04F5;
+}
+
+/* Чернила на белой бумаге, зеленый и желтый — из логотипа. light-dark() берет значение по color-scheme. */
 :root {
   color-scheme: light dark;
 
   --brand-green: #1e6b45;
-  --favorite: #f5b400;
+  --favorite: light-dark(#d99a00, #f2c14e);
 
-  --primary: light-dark(#1e6b45, #8fd6a9);
-  --on-primary: light-dark(#ffffff, #003920);
-  --primary-container: light-dark(#cdebd7, #005231);
-  --on-primary-container: light-dark(#002111, #abf2c4);
-  --secondary-container: light-dark(#d1e8d5, #374b3d);
-  --on-secondary-container: light-dark(#0c1f13, #d1e8d5);
-  --background: light-dark(#f7f9f4, #101511);
-  --surface: light-dark(#f7f9f4, #101511);
-  --on-surface: light-dark(#181d19, #dfe4dd);
-  --on-surface-variant: light-dark(#414942, #c1c9c0);
-  --surface-container-low: light-dark(#f1f4ee, #181d19);
-  --surface-container: light-dark(#ebefe8, #1c211d);
-  --surface-container-high: light-dark(#e5e9e3, #262b27);
-  --outline: light-dark(#717971, #8b938a);
-  --outline-variant: light-dark(#c1c9c0, #414942);
-  --inverse-surface: light-dark(#2d322e, #dfe4dd);
-  --inverse-on-surface: light-dark(#eef2ec, #2d322e);
-  --tertiary-container: light-dark(#ffdf9e, #5c4200);
-  --on-tertiary-container: light-dark(#261a00, #ffdf9e);
-  --success: light-dark(#2e7d4f, #86cfa0);
-  --success-container: light-dark(#dff0e4, #1a3324);
-  --error: light-dark(#ad4a40, #e3a197);
-  --error-container: light-dark(#f7e6e3, #362321);
+  --primary: light-dark(#14593a, #84cba0);
+  --on-primary: light-dark(#ffffff, #06281a);
+  --primary-container: light-dark(#dcebe2, #1f4a35);
+  --on-primary-container: light-dark(#0b3522, #c4ebd3);
+  --secondary-container: light-dark(#e3eae6, #2b3832);
+  --on-secondary-container: light-dark(#14231b, #dbe7e0);
+  --background: light-dark(#ffffff, #131816);
+  --surface: light-dark(#ffffff, #131816);
+  --on-surface: light-dark(#121a16, #e6ebe8);
+  --on-surface-variant: light-dark(#56615b, #a3aea8);
+  --surface-container-low: light-dark(#f6f8f7, #191f1c);
+  --surface-container: light-dark(#eff2f0, #1f2623);
+  --surface-container-high: light-dark(#e5e9e7, #29312d);
+  --outline: light-dark(#7b8780, #76827c);
+  --outline-variant: light-dark(#d7ddda, #323b37);
+  --inverse-surface: light-dark(#1b2420, #e6ebe8);
+  --inverse-on-surface: light-dark(#f4f7f5, #1b2420);
+  --tertiary-container: light-dark(#ffefbf, #4a3c12);
+  --on-tertiary-container: light-dark(#3a2a00, #ffe6a3);
+  /* Желтый маркер: открытая строка списка */
+  --marker: light-dark(#fff4cc, #3a321a);
+  --success: light-dark(#2a7a4b, #7cc896);
+  --success-container: light-dark(#e2f2e8, #1a3324);
+  --error: light-dark(#ad3f35, #e79a90);
+  --error-container: light-dark(#fae8e5, #3a2320);
   /* Легкий фон кнопок без заливки */
-  --primary-soft: color-mix(in srgb, var(--primary) 10%, transparent);
-  --primary-soft-hover: color-mix(in srgb, var(--primary) 18%, transparent);
-  --state-hover: light-dark(rgb(24 29 25 / 0.06), rgb(223 228 221 / 0.08));
+  --primary-soft: color-mix(in srgb, var(--primary) 8%, transparent);
+  --primary-soft-hover: color-mix(in srgb, var(--primary) 15%, transparent);
+  --state-hover: light-dark(rgb(18 26 22 / 0.05), rgb(230 235 232 / 0.06));
 
-  --radius-m: 1rem;
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Ubuntu, sans-serif;
-  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Roboto Mono', 'Noto Sans Mono', monospace;
+  --radius-s: 0.375rem;
+  --radius-m: 0.625rem;
+  --font-sans: 'Golos', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+  /* Номера набраны тем же шрифтом: столбцы ровные благодаря tabular-nums у body. */
+  --font-mono: var(--font-sans);
 }
 
 :root[data-theme='light'] {
@@ -71,6 +102,7 @@ body {
   background: var(--background);
   color: var(--on-surface);
   font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
@@ -78,6 +110,13 @@ body {
 
 a {
   color: var(--primary);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+::selection {
+  background: #f2c14e;
+  color: #121a16;
 }
 
 :focus-visible {

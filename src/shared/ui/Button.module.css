@@ -4,9 +4,9 @@
   justify-content: center;
   gap: 0.5rem;
   min-height: 2.5rem;
-  padding: 0.5rem 1.5rem;
+  padding: 0.5rem 1.125rem;
   border: none;
-  border-radius: 1.25rem;
+  border-radius: var(--radius-s);
   font: inherit;
   font-size: 0.875rem;
   font-weight: 600;
@@ -16,7 +16,7 @@
 }
 
 .button:hover {
-  filter: brightness(0.95);
+  filter: brightness(0.94);
 }
 
 .button:disabled {
@@ -36,7 +36,6 @@
 }
 
 .text {
-  padding-inline: 1rem;
   background: var(--primary-soft);
   color: var(--primary);
 }

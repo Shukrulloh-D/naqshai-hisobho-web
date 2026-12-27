@@ -3,12 +3,17 @@
 import { useStrings } from '@/entities/preferences'
 import { PreferencesForm } from '@/features/change-preferences'
 import { ExportPlan } from '@/features/export-plan'
+import { InstallButton, useOfflineReady } from '@/features/install-app'
+import { openShortcuts } from '@/features/shortcuts'
 import { ACCOUNT_DOMAINS, APP_BRAND, APP_VERSION, TELEGRAM_URL } from '@/shared/config'
-import { ButtonLink, Card, IconLink, Logo } from '@/shared/ui'
+import { useTitle } from '@/shared/lib/react'
+import { Button, ButtonLink, Card, Icon, IconLink } from '@/shared/ui'
 import styles from './Settings.module.css'
 
 export function Settings() {
   const { strings } = useStrings()
+  const offlineReady = useOfflineReady()
+  useTitle(strings.settings)
 
   return (
     <>
@@ -17,34 +22,49 @@ export function Settings() {
         <h1>{strings.settings}</h1>
       </header>
 
-      <div className={styles.content}>
-        <PreferencesForm />
+      <main className={styles.content}>
+        <div>
+          <PreferencesForm />
+          <div className={`${styles.row} ${styles.keyboard}`}>
+            <span>{strings.shortcuts}</span>
+            <Button variant="text" onClick={openShortcuts}>
+              ?
+            </Button>
+          </div>
+          {offlineReady && (
+            <div className={styles.row}>
+              <span className={styles.offline}>
+                <Icon name="check" size={20} />
+                {strings.offlineReady}
+              </span>
+              <InstallButton />
+            </div>
+          )}
+          <p className={`${styles.muted} ${styles.ios}`}>{strings.installIos}</p>
+        </div>
 
         <ExportPlan />
 
         <Card title={strings.about}>
           <div className={styles.about}>
-            <p className={styles.brand}>
-              <Logo size={48} />
-              {APP_BRAND}
+            <p>
+              <strong>{APP_BRAND}</strong> · {strings.version(APP_VERSION)}
             </p>
-            <p>{strings.aboutText}</p>
-            <h3>{strings.legalBasisTitle}</h3>
-            {ACCOUNT_DOMAINS.map((d) => (
-              <p key={d} className={styles.small}>
-                {strings.legalBasis[d]}
-              </p>
-            ))}
-            <p className={styles.small}>{strings.dataSource}</p>
-            <p className={styles.muted}>{strings.disclaimer}</p>
+            <p>{strings.disclaimer}</p>
+            <p>{strings.dataSource}</p>
+            <details>
+              <summary>{strings.legalBasisTitle}</summary>
+              {ACCOUNT_DOMAINS.map((d) => (
+                <p key={d}>{strings.legalBasis[d]}</p>
+              ))}
+            </details>
             <p>{strings.feedbackHint}</p>
             <ButtonLink href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">
               {strings.feedbackButton}
             </ButtonLink>
-            <p className={styles.muted}>{strings.version(APP_VERSION)}</p>
           </div>
         </Card>
-      </div>
+      </main>
     </>
   )
 }

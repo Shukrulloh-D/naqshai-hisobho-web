@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import type { CSSProperties, ReactNode } from 'react'
 import type { Language } from '@/shared/i18n'
 import { cx } from '@/shared/lib'
@@ -6,6 +5,7 @@ import { NumberBadge } from '@/shared/ui'
 import { accountHref } from '../lib/slug'
 import type { Entry } from '../model/types'
 import styles from './AccountRow.module.css'
+import { CatalogLink } from './CatalogLink'
 
 interface AccountRowProps {
   entry: Entry
@@ -23,14 +23,14 @@ export function AccountRow({ entry, language, flat = false, selected = false, ac
 
   return (
     <li
+      data-row
       className={cx(styles.row, isSection && styles.section, selected && styles.selected)}
       style={{ '--indent': indent } as CSSProperties}
     >
-      <Link
+      <CatalogLink
         href={accountHref(account.domain, account.number)}
         className={styles.link}
         aria-current={selected ? 'page' : undefined}
-        scroll={false}
       >
         <NumberBadge number={account.number} strong={isSection} />
         <span className={styles.text}>
@@ -39,7 +39,7 @@ export function AccountRow({ entry, language, flat = false, selected = false, ac
           </span>
           {flat && parent && <span className={styles.parent}>{parent.account.name[language]}</span>}
         </span>
-      </Link>
+      </CatalogLink>
       {action}
     </li>
   )
