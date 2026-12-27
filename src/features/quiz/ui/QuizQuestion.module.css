@@ -101,13 +101,10 @@
 }
 
 .askNumber {
-  padding: 0.25rem 1rem;
-  border-radius: 0.75rem;
-  background: var(--brand-green);
-  color: #fff;
   font-family: var(--font-mono);
-  font-size: 2rem;
+  font-size: 2.25rem;
   font-weight: 700;
+  line-height: 1.2;
   letter-spacing: 0.02em;
 }
 
