@@ -17,12 +17,19 @@ export type QuizSource = (typeof QUIZ_SOURCES)[number]
 export const QUIZ_LEVELS = ['easy', 'normal', 'hard'] as const
 export type QuizLevel = (typeof QUIZ_LEVELS)[number]
 
+// Номера «от» и «до»; пустая строка — без границы. Можно ввести начало номера, см. inRange.
+export interface NumberRange {
+  from: string
+  to: string
+}
+
 export interface QuizConfig {
   mode: QuizMode
   // Экзамен на время, см. examMinutes.
   timed: boolean
   domain: AccountDomain
   section: string | null
+  range: NumberRange | null
   source: QuizSource
   size: number
 }

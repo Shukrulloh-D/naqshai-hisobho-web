@@ -1,4 +1,4 @@
-export { generateQuiz } from './model/generate'
+export { generateQuiz, inRange } from './model/generate'
 export { quizRecords, useQuizRecords } from './model/records'
 export { matchesSource, dayNumber } from './model/memory'
 export { restoreSession, saveSession } from './model/saved-session'

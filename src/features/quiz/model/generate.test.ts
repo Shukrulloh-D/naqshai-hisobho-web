@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { Catalog, type AccountRecord } from '@/entities/account'
-import { generateQuiz, quizPool, quizSizes } from './generate'
+import { generateQuiz, inRange, quizPool, quizSizes } from './generate'
 import { QUIZ_LEVELS } from './types'
 
 const acc = (number: string, ru: string, domain = 'credit'): AccountRecord => ({
@@ -26,7 +26,27 @@ function seeded(seed: number) {
   return () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
 }
 
-const config = { domain: 'credit', mode: 'train', timed: false, section: null, source: 'all', size: 5 } as const
+const config = { domain: 'credit', mode: 'train', timed: false, section: null, range: null, source: 'all', size: 5 } as const
+
+describe('inRange', () => {
+  const pick = (from: string, to: string) => ['10100', '10101', '10299', '10300', '20100'].filter((n) => inRange(n, { from, to }))
+
+  it('границы входят в диапазон, пустая граница не ограничивает', () => {
+    expect(pick('10101', '10300')).toEqual(['10101', '10299', '10300'])
+    expect(pick('10300', '')).toEqual(['10300', '20100'])
+    expect(pick('', '10100')).toEqual(['10100'])
+    expect(inRange('10100', null)).toBe(true)
+  })
+
+  it('начало номера — вся группа', () => {
+    expect(pick('101', '102')).toEqual(['10100', '10101', '10299'])
+    expect(pick('2', '2')).toEqual(['20100'])
+  })
+
+  it('перепутанные границы ничего не дают', () => {
+    expect(pick('20100', '10100')).toEqual([])
+  })
+})
 
 describe('generateQuiz', () => {
   it('создает нужное число вопросов без повторов', () => {

@@ -1,7 +1,7 @@
 import { rootOf, type Catalog, type Entry } from '@/entities/account'
 import type { Language } from '@/shared/i18n'
 import { normalize } from '@/shared/lib'
-import { MAX_QUIZ_SIZE, QUIZ_SIZES, type Question, type QuizConfig, type QuizLevel } from './types'
+import { MAX_QUIZ_SIZE, QUIZ_SIZES, type NumberRange, type Question, type QuizConfig, type QuizLevel } from './types'
 
 export const OPTIONS_PER_QUESTION = 4
 
@@ -15,6 +15,12 @@ export function quizPool(catalog: Catalog, { domain, section }: Pick<QuizConfig,
     .filter((e) => !section || rootOf(e).account.key === section)
 }
 
+// Неполный номер — это целая группа: «от 101 до 102» значит 10100–10299.
+export function inRange(number: string, range: NumberRange | null | undefined) {
+  if (!range) return true
+  return (!range.from || number >= range.from.padEnd(number.length, '0')) && (!range.to || number <= range.to.padEnd(number.length, '9'))
+}
+
 // Сколько вопросов предложить. Последнее число — все счета, если их не больше MAX_QUIZ_SIZE.
 export function quizSizes(count: number): number[] {
   const sizes = QUIZ_SIZES.filter((s) => s < count)
@@ -22,7 +28,7 @@ export function quizSizes(count: number): number[] {
 }
 
 interface GenerateOptions {
-  // О каких счетах спрашивать (ошибки, избранное); варианты ответа — из всего раздела.
+  // О каких счетах спрашивать (диапазон, ошибки, избранное); варианты ответа — из всего раздела.
   filter?: (key: string) => boolean
   // Повторить именно эти вопросы.
   only?: Question[]

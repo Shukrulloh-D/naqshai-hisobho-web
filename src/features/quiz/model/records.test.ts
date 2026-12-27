@@ -13,7 +13,7 @@ describe('parseMemory', () => {
 })
 
 it('у экзамена свои рекорды, ключ тренировки прежний', () => {
-  const config = { domain: 'credit', section: null, size: 10 } as const
+  const config = { domain: 'credit', section: null, range: null, size: 10 } as const
   expect(configKey({ ...config, mode: 'train' })).toBe('credit|*|10')
   expect(configKey({ ...config, mode: 'exam' })).toBe('exam|credit|*|10')
 })

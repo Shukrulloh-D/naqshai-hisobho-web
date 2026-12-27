@@ -3,7 +3,7 @@
 import { ACCOUNT_DOMAINS, oneOf } from '@/shared/config'
 import { createStore, useStore } from '@/shared/lib/react'
 import { dayNumber, memoryAfter, type MemoryMap } from './memory'
-import { QUIZ_MODES, type QuizConfig } from './types'
+import { QUIZ_MODES, type NumberRange, type QuizConfig } from './types'
 
 export interface QuizResult {
   correct: number
@@ -47,11 +47,17 @@ function parse(json: string | null): QuizRecords {
           timed: last.timed === true,
           domain: last.domain,
           section: last.section,
+          range: parseRange(last.range),
           size: last.size,
         }
       : null,
     memory: parseMemory(data),
   }
+}
+
+function parseRange(range: { from?: unknown; to?: unknown } | null | undefined): NumberRange | null {
+  const isPart = (value: unknown): value is string => typeof value === 'string' && /^\d*$/.test(value)
+  return range && isPart(range.from) && isPart(range.to) && (range.from || range.to) ? { from: range.from, to: range.to } : null
 }
 
 // Раньше хранился только список ошибок (mistakes) — переносим его.
@@ -74,8 +80,9 @@ function save() {
   }
 }
 
-export function configKey({ mode, domain, section, size }: Pick<QuizConfig, 'mode' | 'domain' | 'section' | 'size'>) {
-  return `${mode === 'exam' ? 'exam|' : ''}${domain}|${section ?? '*'}|${size}`
+export function configKey({ mode, domain, section, range, size }: Omit<QuizConfig, 'timed' | 'source'>) {
+  const numbers = range ? `|${range.from}-${range.to}` : ''
+  return `${mode === 'exam' ? 'exam|' : ''}${domain}|${section ?? '*'}|${size}${numbers}`
 }
 
 const ratio = (r: QuizResult) => r.correct / r.total
@@ -85,8 +92,8 @@ export function useQuizRecords() {
 }
 
 export const quizRecords = {
-  rememberConfig({ mode, timed, domain, section, size }: QuizConfig) {
-    store.set((r) => ({ ...r, last: { mode, timed, domain, section, size } }))
+  rememberConfig({ mode, timed, domain, section, range, size }: QuizConfig) {
+    store.set((r) => ({ ...r, last: { mode, timed, domain, section, range, size } }))
     save()
   },
   recordAnswer(key: string, right: boolean, hinted: boolean) {
