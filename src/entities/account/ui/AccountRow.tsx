@@ -47,7 +47,7 @@ export function AccountRow({ entry, language, flat = false, selected = false, ma
           </span>
           {note && (
             <span className={styles.parent}>
-              <Marked text={note} marks={marks} />
+              <Marked text={note} marks={hasMatch(account.name[language], marks) ? NO_MARKS : marks} />
             </span>
           )}
         </span>

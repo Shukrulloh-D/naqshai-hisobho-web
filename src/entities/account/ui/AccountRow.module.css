@@ -77,7 +77,7 @@
 
 .mark {
   border-radius: 0.1875rem;
-  background: var(--primary-soft);
+  background: var(--secondary-container);
   color: inherit;
-  box-shadow: 0 0 0 0.125rem var(--primary-soft);
+  box-shadow: 0 0 0 0.125rem var(--secondary-container);
 }
