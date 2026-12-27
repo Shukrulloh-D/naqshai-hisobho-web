@@ -8,6 +8,7 @@ import {
   dayNumber,
   ExamTimer,
   generateQuiz,
+  inRange,
   matchesSource,
   optionsAt,
   pickHidden,
@@ -24,7 +25,7 @@ import {
   type QuizConfig,
   useQuizRecords,
 } from '@/features/quiz'
-import { Button, CenteredMessage, IconLink, Spinner } from '@/shared/ui'
+import { Button, CenteredMessage, Icon, IconLink, Spinner } from '@/shared/ui'
 import styles from './Quiz.module.css'
 
 export function Quiz() {
@@ -78,7 +79,8 @@ function QuizFlow({ catalog }: { catalog: Catalog }) {
 
   function start(config: QuizConfig, only?: Question[]) {
     const today = dayNumber()
-    const filter = (key: string) => matchesSource(config.source, key, memory, favorites, today)
+    const filter = (key: string) =>
+      inRange(catalog.find(key)!.account.number, config.range) && matchesSource(config.source, key, memory, favorites, today)
     const questions = generateQuiz(catalog, config, language, { filter, only })
     // Все ошибки исправлены — повторять нечего, возвращаемся к настройкам.
     if (questions.length === 0) return dispatch({ type: 'setup' })
@@ -240,9 +242,14 @@ function Toolbar({ title, action }: { title: string; action?: ReactNode }) {
   const { strings } = useStrings()
   return (
     <header className={styles.toolbar}>
-      <IconLink href="/accounts" icon="back" label={strings.back} />
-      <h1>{title}</h1>
-      {action}
+      <div>
+        <IconLink href="/accounts" icon="back" label={strings.back} />
+        <h1>
+          <Icon name="school" size={28} />
+          {title}
+        </h1>
+        {action}
+      </div>
     </header>
   )
 }

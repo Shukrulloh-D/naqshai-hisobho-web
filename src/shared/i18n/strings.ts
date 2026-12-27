@@ -59,6 +59,12 @@ export interface Strings {
   quiz: string
   entries: string
   quizSection: string
+  quizLead: string
+  quizRange: string
+  quizRangeFrom: string
+  quizRangeTo: string
+  quizRangeCount: (n: number) => string
+  quizRangeEmpty: string
   quizSize: string
   quizModes: Record<'train' | 'exam' | 'cards', [title: string, hint: string]>
   quizNew: string
@@ -77,7 +83,6 @@ export interface Strings {
   quizKnow: string
   quizDontKnow: string
   quizCardsLeft: (n: number) => string
-  quizCardsKeysHint: string
   quizPlainWords: string
   quizSource: string
   quizMistakes: string
@@ -99,7 +104,6 @@ export interface Strings {
   quizAgain: string
   quizRetryMistakes: string
   quizSettings: string
-  quizKeysHint: string
   quizAskNameLead: string
   quizAskNumberLead: string
   quizHintLabel: string
@@ -232,8 +236,14 @@ const tj: Strings = {
   quiz: 'Тест',
   entries: 'Навиштҳо',
   quizSection: 'Бахш',
+  quizLead: 'Рақам ва номи ҳисобҳоро барои таҳсил ё кор аз худ кунед.',
+  quizRange: 'Рақами ҳисобҳо',
+  quizRangeFrom: 'Аз',
+  quizRangeTo: 'То',
+  quizRangeCount: (n) => `Ҳисобҳо: ${n}`,
+  quizRangeEmpty: 'Дар ин фосила ҳисоб нест.',
   quizSize: 'Шумораи саволҳо',
-  quizModes: { train: ['Машқ', 'Ҷавоб дарҳол'], exam: ['Имтиҳон', 'Ҷавобҳо ва баҳо дар охир'], cards: ['Кортҳо', 'Ба ёд оред ва гардонед'] },
+  quizModes: { train: ['Машқ', 'Ҷавоб пас аз ҳар савол'], exam: ['Имтиҳон', 'Баҳо дар охир'], cards: ['Кортҳо', 'Ба ёд оред ва гардонед'] },
   quizNew: 'Нав',
   quizReviewDue: 'Такрор',
   quizLearned: (n, total) => `Омӯхта шуд: ${n} аз ${total}`,
@@ -250,7 +260,6 @@ const tj: Strings = {
   quizKnow: 'Медонам',
   quizDontKnow: 'Намедонам',
   quizCardsLeft: (n) => `Боқӣ монд: ${n}`,
-  quizCardsKeysHint: 'Клавишҳо: фосила — гардондан, 1 — намедонам, 2 — медонам',
   quizPlainWords: 'Бо суханони содда',
   quizSource: 'Кадом ҳисобҳо',
   quizMistakes: 'Хатоҳо',
@@ -272,7 +281,6 @@ const tj: Strings = {
   quizAgain: 'Боз як бор',
   quizRetryMistakes: 'Хатоҳоро такрор кардан',
   quizSettings: 'Танзимоти тест',
-  quizKeysHint: 'Клавишҳо: 1–4 — ҷавоб, Enter — минбаъд',
   quizAskNameLead: 'Ин ҳисоб чӣ ном дорад?',
   quizAskNumberLead: 'Рақами ин ҳисоб кадом аст?',
   quizHintLabel: 'Ёрӣ 50/50',
@@ -411,8 +419,14 @@ const ru: Strings = {
   quiz: 'Тест',
   entries: 'Проводки',
   quizSection: 'Раздел',
+  quizLead: 'Запомните номера и названия счетов для учёбы или работы.',
+  quizRange: 'Номера счетов',
+  quizRangeFrom: 'От',
+  quizRangeTo: 'До',
+  quizRangeCount: (n) => `Счетов: ${n}`,
+  quizRangeEmpty: 'В этом диапазоне нет счетов.',
   quizSize: 'Количество вопросов',
-  quizModes: { train: ['Тренировка', 'Ответ сразу'], exam: ['Экзамен', 'Ответы и оценка в конце'], cards: ['Карточки', 'Вспомните и переверните'] },
+  quizModes: { train: ['Тренировка', 'Ответ после каждого вопроса'], exam: ['Экзамен', 'Оценка в конце'], cards: ['Карточки', 'Вспомните и переверните'] },
   quizNew: 'Новые',
   quizReviewDue: 'Повторить',
   quizLearned: (n, total) => `Выучено ${n} из ${total}`,
@@ -429,7 +443,6 @@ const ru: Strings = {
   quizKnow: 'Знаю',
   quizDontKnow: 'Не знаю',
   quizCardsLeft: (n) => `Осталось: ${n}`,
-  quizCardsKeysHint: 'Клавиши: пробел — перевернуть, 1 — не знаю, 2 — знаю',
   quizPlainWords: 'Простыми словами',
   quizSource: 'Какие счета',
   quizMistakes: 'Ошибки',
@@ -451,7 +464,6 @@ const ru: Strings = {
   quizAgain: 'Ещё раз',
   quizRetryMistakes: 'Повторить ошибки',
   quizSettings: 'Настройки теста',
-  quizKeysHint: 'Клавиши: 1–4 — ответ, Enter — дальше',
   quizAskNameLead: 'Как называется этот счёт?',
   quizAskNumberLead: 'Какой номер у этого счёта?',
   quizHintLabel: 'Подсказка 50/50',
@@ -589,8 +601,14 @@ const en: Strings = {
   quiz: 'Quiz',
   entries: 'Entries',
   quizSection: 'Section',
+  quizLead: 'Learn account numbers and names for study or work.',
+  quizRange: 'Account numbers',
+  quizRangeFrom: 'From',
+  quizRangeTo: 'To',
+  quizRangeCount: (n) => `Accounts: ${n}`,
+  quizRangeEmpty: 'No accounts in this range.',
   quizSize: 'Number of questions',
-  quizModes: { train: ['Practice', 'Answer right away'], exam: ['Exam', 'Answers and grade at the end'], cards: ['Cards', 'Recall, then flip'] },
+  quizModes: { train: ['Practice', 'Answer after each question'], exam: ['Exam', 'Grade at the end'], cards: ['Cards', 'Recall, then flip'] },
   quizNew: 'New',
   quizReviewDue: 'Review',
   quizLearned: (n, total) => `Learned ${n} of ${total}`,
@@ -607,7 +625,6 @@ const en: Strings = {
   quizKnow: 'I know it',
   quizDontKnow: 'I don’t know',
   quizCardsLeft: (n) => `Left: ${n}`,
-  quizCardsKeysHint: 'Keys: space to flip, 1 — don’t know, 2 — know',
   quizPlainWords: 'In plain words',
   quizSource: 'Which accounts',
   quizMistakes: 'Mistakes',
@@ -629,7 +646,6 @@ const en: Strings = {
   quizAgain: 'Try again',
   quizRetryMistakes: 'Practice mistakes',
   quizSettings: 'Quiz settings',
-  quizKeysHint: 'Keys: 1–4 to answer, Enter to continue',
   quizAskNameLead: 'What is this account called?',
   quizAskNumberLead: 'What is this account’s number?',
   quizHintLabel: '50/50 hint',

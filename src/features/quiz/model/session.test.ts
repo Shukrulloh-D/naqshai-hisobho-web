@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { countCorrect, examMinutes, gradeOf, levelAfter, optionsAt, pickHidden, quizReducer, scoredIndexes, streakOf, UNKNOWN, type QuizState } from './session'
 import type { Question } from './types'
 
-const config = { domain: 'credit', mode: 'train', timed: false, section: null, source: 'all', size: 10 } as const
+const config = { domain: 'credit', mode: 'train', timed: false, section: null, range: null, source: 'all', size: 10 } as const
 const abcd = ['a', 'b', 'c', 'd']
 const options = { easy: abcd, normal: abcd, hard: abcd }
 const questions: Question[] = [
