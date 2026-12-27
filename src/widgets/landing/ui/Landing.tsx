@@ -25,6 +25,7 @@ interface LandingProps {
 const USES = {
   find: '/accounts',
   read: accountHref('credit', '10101'),
+  entries: '/entries',
   learn: '/quiz',
   export: '/settings#export',
   offline: '/#app',
@@ -59,6 +60,10 @@ export function Landing({ counts, rows, question }: LandingProps) {
           <Link href="/quiz">
             <Icon name="school" size={20} />
             {strings.quiz}
+          </Link>
+          <Link href="/entries">
+            <Icon name="swap" size={20} />
+            {strings.entries}
           </Link>
         </nav>
         <LanguageSwitch />

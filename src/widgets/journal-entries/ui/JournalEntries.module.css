@@ -1,0 +1,159 @@
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3.5rem;
+  padding: 0 0.5rem;
+  border-bottom: 1px solid var(--outline-variant);
+  background: var(--surface);
+}
+
+.toolbar h1 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.content {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 1.5rem clamp(1rem, 4vw, 3rem) 3rem;
+}
+
+.lead {
+  margin: 0 0 1rem;
+  color: var(--on-surface-variant);
+}
+
+.search {
+  width: 100%;
+  max-width: 32rem;
+  min-height: 3rem;
+  padding: 0 1rem;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-m);
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.search::placeholder {
+  color: var(--on-surface-variant);
+}
+
+.topic {
+  margin-top: 2.5rem;
+}
+
+.topic h2 {
+  margin: 0;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--on-surface);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.topic table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.topic thead th {
+  padding: 0.5rem 1.5rem 0.5rem 0;
+  color: var(--on-surface-variant);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-align: left;
+}
+
+.topic tbody tr {
+  border-top: 1px solid var(--outline-variant);
+}
+
+.topic tbody th,
+.topic td {
+  padding: 0.75rem 1.5rem 0.75rem 0;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: left;
+  vertical-align: top;
+}
+
+.page {
+  color: var(--on-surface-variant);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.accounts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.topic td .accounts {
+  font-size: 0.9375rem;
+}
+
+.accounts li + li {
+  margin-top: 0.25rem;
+}
+
+.accounts a {
+  font-weight: 600;
+}
+
+.footer {
+  margin-top: 2.5rem;
+  color: var(--on-surface-variant);
+  font-size: 0.875rem;
+}
+
+.footer p {
+  max-width: 68ch;
+  margin: 0 0 0.5rem;
+}
+
+/* На телефоне три столбца не помещаются: операция сверху, под ней дебет и кредит. */
+@media (max-width: 40rem) {
+  .topic thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .topic table,
+  .topic tbody,
+  .topic tr,
+  .topic tbody th,
+  .topic td {
+    display: block;
+  }
+
+  .topic tbody tr {
+    padding: 0.75rem 0;
+  }
+
+  .topic tbody th {
+    padding: 0;
+    font-weight: 500;
+  }
+
+  .topic td {
+    display: grid;
+    grid-template-columns: 4rem 1fr;
+    padding: 0.375rem 0 0;
+  }
+
+  .topic td::before {
+    content: attr(data-label);
+    color: var(--on-surface-variant);
+    font-size: 0.875rem;
+  }
+}

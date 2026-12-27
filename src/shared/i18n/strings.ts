@@ -57,6 +57,7 @@ export interface Strings {
   recent: string
   clear: string
   quiz: string
+  entries: string
   quizSection: string
   quizSize: string
   quizModes: Record<'train' | 'exam' | 'cards', [title: string, hint: string]>
@@ -120,7 +121,7 @@ export interface Strings {
   landingLead: (count: string) => string
   landingFind: string
   landingUsesTitle: string
-  landingUses: Record<'find' | 'read' | 'learn' | 'export' | 'offline', [title: string, text: string]>
+  landingUses: Record<'find' | 'read' | 'entries' | 'learn' | 'export' | 'offline', [title: string, text: string]>
   plansLead: string
   landingExamples: string[]
   landingFullPlan: string
@@ -229,6 +230,7 @@ const tj: Strings = {
   recent: 'Охирин дидашуда',
   clear: 'Тоза кардан',
   quiz: 'Тест',
+  entries: 'Навиштҳо',
   quizSection: 'Бахш',
   quizSize: 'Шумораи саволҳо',
   quizModes: { train: ['Машқ', 'Ҷавоб дарҳол'], exam: ['Имтиҳон', 'Ҷавобҳо ва баҳо дар охир'], cards: ['Кортҳо', 'Ба ёд оред ва гардонед'] },
@@ -294,6 +296,7 @@ const tj: Strings = {
   landingUses: {
     find: ['Ҳисобро ёфтан', 'Аз рӯи рақам, ном ё калима, ҳатто бо хатои навишт.'],
     read: ['Таъиноти онро фаҳмидан', 'Тавсиф аз ҳуҷҷатҳои расмӣ барои ташкилотҳои қарзӣ ва корхонаҳо.'],
+    entries: ['Навишти муҳосибӣ ёфтан', 'Дебет ва кредити амалиёти маъмулии корхонаҳо.'],
     learn: ['Ба имтиҳон тайёр шудан', 'Машқ бо таҳлили хатоҳо, имтиҳон ва кортҳо.'],
     export: ['Нақшаро ба Excel гирифтан', 'Пурра, як бахш ё танҳо интихобшуда.'],
     offline: ['Бе интернет кор кардан', 'Баъди боздиди аввал ҳама чиз дар дастгоҳ мемонад.'],
@@ -406,6 +409,7 @@ const ru: Strings = {
   recent: 'Недавно просмотренные',
   clear: 'Очистить',
   quiz: 'Тест',
+  entries: 'Проводки',
   quizSection: 'Раздел',
   quizSize: 'Количество вопросов',
   quizModes: { train: ['Тренировка', 'Ответ сразу'], exam: ['Экзамен', 'Ответы и оценка в конце'], cards: ['Карточки', 'Вспомните и переверните'] },
@@ -471,6 +475,7 @@ const ru: Strings = {
   landingUses: {
     find: ['Найти счёт', 'По номеру, названию или слову, даже с опечаткой.'],
     read: ['Понять, что на нём учитывают', 'Описания из официальных документов для кредитных организаций и предприятий.'],
+    entries: ['Подобрать проводку', 'Дебет и кредит типовых операций предприятия.'],
     learn: ['Подготовиться к экзамену', 'Тренировка с разбором ошибок, экзамен и карточки.'],
     export: ['Забрать план в Excel', 'Целиком, один раздел или только избранное.'],
     offline: ['Работать без интернета', 'После первого визита всё хранится на устройстве.'],
@@ -582,6 +587,7 @@ const en: Strings = {
   recent: 'Recently viewed',
   clear: 'Clear',
   quiz: 'Quiz',
+  entries: 'Entries',
   quizSection: 'Section',
   quizSize: 'Number of questions',
   quizModes: { train: ['Practice', 'Answer right away'], exam: ['Exam', 'Answers and grade at the end'], cards: ['Cards', 'Recall, then flip'] },
@@ -647,6 +653,7 @@ const en: Strings = {
   landingUses: {
     find: ['Find an account', 'By number, name or a word, even with a typo.'],
     read: ['See what it is used for', 'Descriptions from official documents for credit institutions and businesses.'],
+    entries: ['Look up a journal entry', 'Debit and credit for typical business transactions.'],
     learn: ['Prepare for an exam', 'Practice with mistake review, an exam mode and cards.'],
     export: ['Get a chart in Excel', 'The whole chart, one section or just your favorites.'],
     offline: ['Work offline', 'After the first visit everything stays on your device.'],
