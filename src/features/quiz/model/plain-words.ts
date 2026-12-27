@@ -52,7 +52,7 @@ const BY_DOMAIN: Record<string, Record<string, keyof typeof PLAIN>> = {
   credit: { ...COMMON, 9: 'offBalance' },
   islamic: { ...COMMON, 9: 'offBalance' },
   business: { ...COMMON, 6: 'nonOperating', 7: 'summary' },
-  budget: { ...COMMON, 7: 'offBalance' },
+  budget: { ...COMMON, 6: 'summary', 7: 'offBalance' },
 }
 
 export function plainWords(entry: Entry): Localized | null {
