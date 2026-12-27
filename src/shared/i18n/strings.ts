@@ -57,8 +57,8 @@ export interface Strings {
   recent: string
   clear: string
   quiz: string
-  quizLead: string
   quizSection: string
+  quizLead: string
   quizRange: string
   quizRangeFrom: string
   quizRangeTo: string
@@ -233,8 +233,8 @@ const tj: Strings = {
   recent: 'Охирин дидашуда',
   clear: 'Тоза кардан',
   quiz: 'Тест',
-  quizLead: 'Рақам ва номи ҳисобҳоро барои таҳсил ё кор аз худ кунед.',
   quizSection: 'Бахш',
+  quizLead: 'Рақам ва номи ҳисобҳоро барои таҳсил ё кор аз худ кунед.',
   quizRange: 'Рақами ҳисобҳо',
   quizRangeFrom: 'Аз',
   quizRangeTo: 'То',
@@ -414,8 +414,8 @@ const ru: Strings = {
   recent: 'Недавно просмотренные',
   clear: 'Очистить',
   quiz: 'Тест',
-  quizLead: 'Запомните номера и названия счетов для учёбы или работы.',
   quizSection: 'Раздел',
+  quizLead: 'Запомните номера и названия счетов для учёбы или работы.',
   quizRange: 'Номера счетов',
   quizRangeFrom: 'От',
   quizRangeTo: 'До',
@@ -594,8 +594,8 @@ const en: Strings = {
   recent: 'Recently viewed',
   clear: 'Clear',
   quiz: 'Quiz',
-  quizLead: 'Learn account numbers and names for study or work.',
   quizSection: 'Section',
+  quizLead: 'Learn account numbers and names for study or work.',
   quizRange: 'Account numbers',
   quizRangeFrom: 'From',
   quizRangeTo: 'To',
