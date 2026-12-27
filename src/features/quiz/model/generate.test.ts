@@ -26,7 +26,7 @@ function seeded(seed: number) {
   return () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
 }
 
-const config = { domain: 'credit', section: null, source: 'all', size: 5 } as const
+const config = { domain: 'credit', mode: 'train', timed: false, section: null, source: 'all', size: 5 } as const
 
 describe('generateQuiz', () => {
   it('создает нужное число вопросов без повторов', () => {
@@ -117,20 +117,20 @@ describe('количество вопросов', () => {
 })
 
 describe('ошибки и избранное', () => {
-  const keys = ['credit:10101', 'credit:20100', 'budget:10101']
+  const filter = (key: string) => ['credit:10101', 'credit:20100', 'budget:10101'].includes(key)
 
   it('спрашивает только о своих счетах, варианты берет из всего раздела', () => {
-    const quiz = generateQuiz(catalog, config, 'ru', { keys, random: seeded(2) })
+    const quiz = generateQuiz(catalog, config, 'ru', { filter, random: seeded(2) })
     expect(quiz.map((q) => q.key).sort()).toEqual(['credit:10101', 'credit:20100'])
     for (const q of quiz) for (const level of QUIZ_LEVELS) expect(new Set(q.options[level]).size).toBe(4)
   })
 
   it('счета из другого раздела и плана не попадают', () => {
-    const quiz = generateQuiz(catalog, { ...config, section: 'credit:10000' }, 'ru', { keys })
+    const quiz = generateQuiz(catalog, { ...config, section: 'credit:10000' }, 'ru', { filter })
     expect(quiz.map((q) => q.key)).toEqual(['credit:10101'])
   })
 
   it('нечего спрашивать — пустой тест', () => {
-    expect(generateQuiz(catalog, config, 'ru', { keys: [] })).toEqual([])
+    expect(generateQuiz(catalog, config, 'ru', { filter: () => false })).toEqual([])
   })
 })

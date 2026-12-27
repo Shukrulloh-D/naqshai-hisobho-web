@@ -22,8 +22,8 @@ export function quizSizes(count: number): number[] {
 }
 
 interface GenerateOptions {
-  // Спрашивать только об этих счетах (ошибки, избранное); варианты ответа — из всего раздела.
-  keys?: readonly string[]
+  // О каких счетах спрашивать (ошибки, избранное); варианты ответа — из всего раздела.
+  filter?: (key: string) => boolean
   // Повторить именно эти вопросы.
   only?: Question[]
   random?: Random
@@ -33,7 +33,7 @@ export function generateQuiz(
   catalog: Catalog,
   config: QuizConfig,
   language: Language,
-  { keys, only, random = Math.random }: GenerateOptions = {},
+  { filter, only, random = Math.random }: GenerateOptions = {},
 ): Question[] {
   const pool = quizPool(catalog, config, language)
   if (pool.length < OPTIONS_PER_QUESTION) return []
@@ -46,7 +46,7 @@ export function generateQuiz(
 
   const targets = only
     ? only.map((q) => ({ entry: catalog.find(q.key)!, kind: q.kind }))
-    : shuffle(keys ? pool.filter((e) => keys.includes(e.account.key)) : pool, random)
+    : shuffle(filter ? pool.filter((e) => filter(e.account.key)) : pool, random)
         .slice(0, config.size)
         .map((entry) => {
           const kind = random() < 0.5 && hasUniqueName(entry) ? 'number' : 'name'

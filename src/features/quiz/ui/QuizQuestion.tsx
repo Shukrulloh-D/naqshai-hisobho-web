@@ -5,16 +5,17 @@ import type { Catalog } from '@/entities/account'
 import { useStrings } from '@/entities/preferences'
 import { cx } from '@/shared/lib'
 import { Button, Icon } from '@/shared/ui'
-import { countCorrect, streakOf } from '../model/session'
+import { countCorrect, streakOf, type Answer } from '../model/session'
 import type { Question } from '../model/types'
 import { AccountNote } from './AccountNote'
 import { useQuestionText } from './question-text'
+import { QuizPrompt } from './QuizPrompt'
 import styles from './QuizQuestion.module.css'
 
 interface QuizQuestionProps {
   catalog: Catalog
   questions: Question[]
-  answers: string[]
+  answers: Answer[]
   // Варианты текущего вопроса.
   options: string[]
   index: number
@@ -33,7 +34,7 @@ export function QuizQuestion(props: QuizQuestionProps) {
   const { label } = useQuestionText(catalog)
   const question = questions[index]!
   const answer = answers[index]
-  const answered = answer !== undefined
+  const answered = typeof answer === 'string'
   const isLast = index === questions.length - 1
   const correct = countCorrect(questions, answers)
   const streak = streakOf(questions, answers)
@@ -92,14 +93,7 @@ export function QuizQuestion(props: QuizQuestionProps) {
         ))}
       </ol>
 
-      <div className={styles.prompt}>
-        <p>{question.kind === 'name' ? strings.quizAskNameLead : strings.quizAskNumberLead}</p>
-        {question.kind === 'name' ? (
-          <span className={styles.askNumber}>{account.number}</span>
-        ) : (
-          <span className={styles.askName}>{account.name[language]}</span>
-        )}
-      </div>
+      <QuizPrompt kind={question.kind} account={account} />
 
       <ol className={styles.options}>
         {options.map((key, i) => {
@@ -115,7 +109,11 @@ export function QuizQuestion(props: QuizQuestionProps) {
                 onClick={() => onAnswer(key)}
               >
                 <span className={styles.key}>{i + 1}</span>
-                <span className={styles.label}>{label(question.kind, key)}</span>
+                <span className={styles.label}>
+                  {label(question.kind, key)}
+                  {/* Ошибся — сразу видно, что это был за счет. */}
+                  {state === 'wrong' && <small>{label(question.kind === 'name' ? 'number' : 'name', key)}</small>}
+                </span>
                 {state === 'correct' && <Icon name="check" role="img" aria-hidden={false} aria-label={strings.quizCorrect} />}
                 {state === 'wrong' && <Icon name="clear" role="img" aria-hidden={false} aria-label={strings.quizWrong} />}
               </button>

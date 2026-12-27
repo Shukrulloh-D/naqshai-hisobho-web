@@ -59,6 +59,25 @@ export interface Strings {
   quiz: string
   quizSection: string
   quizSize: string
+  quizModes: Record<'train' | 'exam' | 'cards', [title: string, hint: string]>
+  quizNew: string
+  quizReviewDue: string
+  quizLearned: (learned: number, total: number) => string
+  quizTimeLimit: string
+  quizNoLimit: string
+  quizMinutes: (n: number) => string
+  quizTimeUp: string
+  quizFinish: string
+  quizConfirmFinish: string
+  quizUnanswered: (n: number) => string
+  quizNoAnswer: string
+  quizGrade: (n: number) => string
+  quizShowAnswer: string
+  quizKnow: string
+  quizDontKnow: string
+  quizCardsLeft: (n: number) => string
+  quizCardsKeysHint: string
+  quizPlainWords: string
   quizSource: string
   quizMistakes: string
   quizStreak: (n: number) => string
@@ -212,6 +231,25 @@ const tj: Strings = {
   quiz: 'Тест',
   quizSection: 'Бахш',
   quizSize: 'Шумораи саволҳо',
+  quizModes: { train: ['Машқ', 'Ҷавоб дарҳол'], exam: ['Имтиҳон', 'Ҷавобҳо ва баҳо дар охир'], cards: ['Кортҳо', 'Ба ёд оред ва гардонед'] },
+  quizNew: 'Нав',
+  quizReviewDue: 'Такрор',
+  quizLearned: (n, total) => `Омӯхта шуд: ${n} аз ${total}`,
+  quizTimeLimit: 'Вақт',
+  quizNoLimit: 'Бе маҳдудият',
+  quizMinutes: (n) => `${n} дақиқа`,
+  quizTimeUp: 'Вақт тамом шуд',
+  quizFinish: 'Анҷом',
+  quizConfirmFinish: 'Анҷом диҳем?',
+  quizUnanswered: (n) => `Бе ҷавоб: ${n}`,
+  quizNoAnswer: 'Бе ҷавоб',
+  quizGrade: (n) => `Баҳо: ${n}`,
+  quizShowAnswer: 'Нишон додани ҷавоб',
+  quizKnow: 'Медонам',
+  quizDontKnow: 'Намедонам',
+  quizCardsLeft: (n) => `Боқӣ монд: ${n}`,
+  quizCardsKeysHint: 'Клавишҳо: фосила — гардондан, 1 — намедонам, 2 — медонам',
+  quizPlainWords: 'Бо суханони содда',
   quizSource: 'Кадом ҳисобҳо',
   quizMistakes: 'Хатоҳо',
   quizStreak: (n) => `${n} пайдарпай`,
@@ -370,6 +408,25 @@ const ru: Strings = {
   quiz: 'Тест',
   quizSection: 'Раздел',
   quizSize: 'Количество вопросов',
+  quizModes: { train: ['Тренировка', 'Ответ сразу'], exam: ['Экзамен', 'Ответы и оценка в конце'], cards: ['Карточки', 'Вспомните и переверните'] },
+  quizNew: 'Новые',
+  quizReviewDue: 'Повторить',
+  quizLearned: (n, total) => `Выучено ${n} из ${total}`,
+  quizTimeLimit: 'Время',
+  quizNoLimit: 'Без лимита',
+  quizMinutes: (n) => `${n} мин`,
+  quizTimeUp: 'Время вышло',
+  quizFinish: 'Завершить',
+  quizConfirmFinish: 'Точно завершить?',
+  quizUnanswered: (n) => `Без ответа: ${n}`,
+  quizNoAnswer: 'Без ответа',
+  quizGrade: (n) => `Оценка: ${n}`,
+  quizShowAnswer: 'Показать ответ',
+  quizKnow: 'Знаю',
+  quizDontKnow: 'Не знаю',
+  quizCardsLeft: (n) => `Осталось: ${n}`,
+  quizCardsKeysHint: 'Клавиши: пробел — перевернуть, 1 — не знаю, 2 — знаю',
+  quizPlainWords: 'Простыми словами',
   quizSource: 'Какие счета',
   quizMistakes: 'Ошибки',
   quizStreak: (n) => `${n} подряд`,
@@ -527,6 +584,25 @@ const en: Strings = {
   quiz: 'Quiz',
   quizSection: 'Section',
   quizSize: 'Number of questions',
+  quizModes: { train: ['Practice', 'Answer right away'], exam: ['Exam', 'Answers and grade at the end'], cards: ['Cards', 'Recall, then flip'] },
+  quizNew: 'New',
+  quizReviewDue: 'Review',
+  quizLearned: (n, total) => `Learned ${n} of ${total}`,
+  quizTimeLimit: 'Time',
+  quizNoLimit: 'No limit',
+  quizMinutes: (n) => `${n} min`,
+  quizTimeUp: 'Time is up',
+  quizFinish: 'Finish',
+  quizConfirmFinish: 'Finish now?',
+  quizUnanswered: (n) => `Unanswered: ${n}`,
+  quizNoAnswer: 'No answer',
+  quizGrade: (n) => `Grade: ${n}`,
+  quizShowAnswer: 'Show answer',
+  quizKnow: 'I know it',
+  quizDontKnow: 'I don’t know',
+  quizCardsLeft: (n) => `Left: ${n}`,
+  quizCardsKeysHint: 'Keys: space to flip, 1 — don’t know, 2 — know',
+  quizPlainWords: 'In plain words',
   quizSource: 'Which accounts',
   quizMistakes: 'Mistakes',
   quizStreak: (n) => `${n} in a row`,
