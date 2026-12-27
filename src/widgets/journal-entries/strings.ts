@@ -29,7 +29,7 @@ export const ENTRY_STRINGS: Record<Language, EntryStrings> = {
   ru: {
     title: 'Проводки',
     lead: 'Дебет и кредит типовых операций предприятия.',
-    search: 'Операция или номер счета',
+    search: 'Операция или номер счёта',
     operation: 'Операция',
     debit: 'Дебет',
     credit: 'Кредит',

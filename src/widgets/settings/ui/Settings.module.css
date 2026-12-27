@@ -91,10 +91,3 @@
     display: none;
   }
 }
-
-/* Без мыши клавиатуры, скорее всего, тоже нет. */
-@media (pointer: coarse) {
-  .keyboard {
-    display: none;
-  }
-}

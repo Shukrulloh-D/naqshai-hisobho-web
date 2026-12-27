@@ -114,15 +114,15 @@ export interface Strings {
   linkCopied: string
   numberInPlans: (number: string) => string
   searchShortcut: string
-  shortcuts: string
-  shortcutName: Record<'search' | 'move' | 'open' | 'favorite' | 'close' | 'help', string>
-  close: string
   // главная
   home: string
   catalog: string
   landingTitle: string
   landingLead: (count: string) => string
   landingFind: string
+  landingUsesTitle: string
+  landingUses: Record<'find' | 'read' | 'entries' | 'learn' | 'export' | 'offline', [title: string, text: string]>
+  plansLead: string
   landingExamples: string[]
   landingFullPlan: string
   landingQuizTitle: string
@@ -224,7 +224,7 @@ const tj: Strings = {
   disclaimer:
     'Барнома хусусияти маълумотӣ дорад. Барои истифодаи расмӣ ба матни амалкунандаи санадҳои меъёрӣ муроҷиат намоед.',
   welcomeTitle: 'Хуш омадед!',
-  welcomeText: 'Нақшаи ҳисобҳои муҳосибии Ҷумҳурии Тоҷикистон бо се забон.',
+  welcomeText: 'Рақам, ном ва тавсифи ҳисобҳои муҳосибӣ. Тест барои донишҷӯён. Бе интернет кор мекунад.',
   chooseLanguage: 'Забонро интихоб кунед',
   allSections: 'Ҳама',
   recent: 'Охирин дидашуда',
@@ -286,21 +286,22 @@ const tj: Strings = {
   linkCopied: 'Истинод нусха бардошта шуд',
   numberInPlans: (n) => `Ҳисоби ${n} дар якчанд нақша ҳаст`,
   searchShortcut: 'Ҷустуҷӯ: / ё Ctrl+K',
-  shortcuts: 'Клавишҳо',
-  shortcutName: {
-    search: 'Ҷустуҷӯ',
-    move: 'Аз рӯйи рӯйхат',
-    open: 'Кушодани ҳисоб',
-    favorite: 'Ба интихобшудаҳо',
-    close: 'Пӯшидани ҳисоб',
-    help: 'Ин рӯйхат',
-  },
-  close: 'Пӯшидан',
   home: 'Саҳифаи асосӣ',
   catalog: 'Маълумотнома',
   landingTitle: 'Нақшаи ҳисобҳои Тоҷикистон',
-  landingLead: (n) => `${n} ҳисоби муҳосибӣ аз чор нақшаи расмӣ, бо тоҷикӣ, русӣ ва англисӣ.`,
+  landingLead: (n) =>
+    `Рақам, ном ва таъиноти ҳар ҳисоби муҳосибӣ. Барои муҳосибон ва донишҷӯён: ${n} ҳисоб аз чор нақшаи расмӣ, бо се забон.`,
   landingFind: 'Ёфтан',
+  landingUsesTitle: 'Ин ҷо чӣ кор кардан мумкин',
+  landingUses: {
+    find: ['Ҳисобро ёфтан', 'Аз рӯи рақам, ном ё калима, ҳатто бо хатои навишт.'],
+    read: ['Таъиноти онро фаҳмидан', 'Тавсиф аз ҳуҷҷатҳои расмӣ барои ташкилотҳои қарзӣ ва корхонаҳо.'],
+    entries: ['Навишти муҳосибӣ ёфтан', 'Дебет ва кредити амалиёти маъмулии корхонаҳо.'],
+    learn: ['Ба имтиҳон тайёр шудан', 'Машқ бо таҳлили хатоҳо, имтиҳон ва кортҳо.'],
+    export: ['Нақшаро ба Excel гирифтан', 'Пурра, як бахш ё танҳо интихобшуда.'],
+    offline: ['Бе интернет кор кардан', 'Баъди боздиди аввал ҳама чиз дар дастгоҳ мемонад.'],
+  },
+  plansLead: 'Ҳисобро аз рӯи рақам ё ном ҷӯед ё нақшаро интихоб кунед.',
   landingExamples: ['10101', 'касса', 'қарз'],
   landingFullPlan: 'Тамоми нақша',
   landingQuizTitle: 'Худро санҷед',
@@ -402,7 +403,7 @@ const ru: Strings = {
   disclaimer:
     'Приложение носит справочный характер. Для официального использования сверяйтесь с действующей редакцией нормативных актов.',
   welcomeTitle: 'Добро пожаловать!',
-  welcomeText: 'План бухгалтерских счетов Республики Таджикистан на трёх языках.',
+  welcomeText: 'Номера, названия и описания бухгалтерских счетов. Тест для студентов. Работает без интернета.',
   chooseLanguage: 'Выберите язык',
   allSections: 'Все',
   recent: 'Недавно просмотренные',
@@ -464,21 +465,22 @@ const ru: Strings = {
   linkCopied: 'Ссылка скопирована',
   numberInPlans: (n) => `Счёт ${n} есть в нескольких планах`,
   searchShortcut: 'Поиск: / или Ctrl+K',
-  shortcuts: 'Клавиши',
-  shortcutName: {
-    search: 'Поиск',
-    move: 'По списку',
-    open: 'Открыть счёт',
-    favorite: 'В избранное',
-    close: 'Закрыть счёт',
-    help: 'Этот список',
-  },
-  close: 'Закрыть',
   home: 'Главная',
   catalog: 'Справочник',
   landingTitle: 'План счетов Таджикистана',
-  landingLead: (n) => `Четыре официальных плана на таджикском, русском и английском. Всего счетов: ${n}.`,
+  landingLead: (n) =>
+    `Номер, название и назначение любого бухгалтерского счёта. Для бухгалтеров и студентов: четыре официальных плана на трёх языках, всего счетов ${n}.`,
   landingFind: 'Найти',
+  landingUsesTitle: 'Что здесь можно',
+  landingUses: {
+    find: ['Найти счёт', 'По номеру, названию или слову, даже с опечаткой.'],
+    read: ['Понять, что на нём учитывают', 'Описания из официальных документов для кредитных организаций и предприятий.'],
+    entries: ['Подобрать проводку', 'Дебет и кредит типовых операций предприятия.'],
+    learn: ['Подготовиться к экзамену', 'Тренировка с разбором ошибок, экзамен и карточки.'],
+    export: ['Забрать план в Excel', 'Целиком, один раздел или только избранное.'],
+    offline: ['Работать без интернета', 'После первого визита всё хранится на устройстве.'],
+  },
+  plansLead: 'Найдите счёт по номеру или названию либо выберите план.',
   landingExamples: ['10101', 'касса', 'кредит'],
   landingFullPlan: 'Весь план',
   landingQuizTitle: 'Проверьте себя',
@@ -579,7 +581,7 @@ const en: Strings = {
   version: (v) => `Version ${v}`,
   disclaimer: 'This site is for reference only. For official use, consult the current version of the regulations.',
   welcomeTitle: 'Welcome!',
-  welcomeText: 'The accounting charts of accounts of the Republic of Tajikistan in three languages.',
+  welcomeText: 'Numbers, names and descriptions of accounts. A quiz for students. Works offline.',
   chooseLanguage: 'Choose your language',
   allSections: 'All',
   recent: 'Recently viewed',
@@ -641,21 +643,22 @@ const en: Strings = {
   linkCopied: 'Link copied',
   numberInPlans: (n) => `Account ${n} exists in several charts`,
   searchShortcut: 'Search: / or Ctrl+K',
-  shortcuts: 'Keyboard shortcuts',
-  shortcutName: {
-    search: 'Search',
-    move: 'Move through the list',
-    open: 'Open account',
-    favorite: 'Add to favorites',
-    close: 'Close account',
-    help: 'This list',
-  },
-  close: 'Close',
   home: 'Home',
   catalog: 'Accounts',
   landingTitle: 'Tajikistan’s chart of accounts',
-  landingLead: (n) => `${n} accounts from four official charts, in Tajik, Russian and English.`,
+  landingLead: (n) =>
+    `The number, name and purpose of any account. For accountants and students: ${n} accounts from four official charts, in three languages.`,
   landingFind: 'Find',
+  landingUsesTitle: 'What you can do',
+  landingUses: {
+    find: ['Find an account', 'By number, name or a word, even with a typo.'],
+    read: ['See what it is used for', 'Descriptions from official documents for credit institutions and businesses.'],
+    entries: ['Look up a journal entry', 'Debit and credit for typical business transactions.'],
+    learn: ['Prepare for an exam', 'Practice with mistake review, an exam mode and cards.'],
+    export: ['Get a chart in Excel', 'The whole chart, one section or just your favorites.'],
+    offline: ['Work offline', 'After the first visit everything stays on your device.'],
+  },
+  plansLead: 'Search by number or name, or choose a chart.',
   landingExamples: ['10101', 'cash', 'loans'],
   landingFullPlan: 'Full chart',
   landingQuizTitle: 'Test yourself',

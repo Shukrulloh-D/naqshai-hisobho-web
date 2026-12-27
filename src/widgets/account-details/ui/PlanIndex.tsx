@@ -13,6 +13,7 @@ export function PlanIndex({ counts }: { counts: PlanCounts }) {
   return (
     <article className={styles.page}>
       <h1>{strings.plans}</h1>
+      <p className={styles.meta}>{strings.plansLead}</p>
       <PlanTable counts={counts} strings={strings} />
     </article>
   )
